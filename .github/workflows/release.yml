@@ -35,7 +35,7 @@ jobs:
       - name: Stub embedded frontend for backend tests
         run: mkdir -p internal/web/dist && touch internal/web/dist/.gitkeep
       - name: Test updated backend and panel routes
-        run: go test -count=1 -timeout 10m ./internal/util/link ./internal/xray ./internal/mtproto ./internal/sub ./internal/web/service ./internal/web/service/panel ./internal/web/controller
+        run: go test -count=1 -timeout 10m ./internal/util/link ./internal/xray ./internal/mtproto ./internal/sub ./internal/hy2hop ./internal/web/service ./internal/web/service/panel ./internal/web/controller
 
   build:
     permissions:
@@ -137,7 +137,7 @@ jobs:
           cd x-ui/bin
 
           # Download dependencies
-          Xray_URL="https://github.com/XTLS/Xray-core/releases/download/v26.10.21/"
+          Xray_URL="https://github.com/XTLS/Xray-core/releases/download/v26.11.9/"
           if [ "${{ matrix.platform }}" == "amd64" ]; then
             fetch ${Xray_URL}Xray-linux-64.zip
             unzip Xray-linux-64.zip
@@ -300,7 +300,7 @@ jobs:
           cd x-ui\bin
 
           # Download Xray for Windows
-          $Xray_URL = "https://github.com/XTLS/Xray-core/releases/download/v26.10.21/"
+          $Xray_URL = "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/"
           Invoke-WebRequest @retry -Uri "${Xray_URL}Xray-windows-64.zip" -OutFile "Xray-windows-64.zip"
           Expand-Archive -Path "Xray-windows-64.zip" -DestinationPath .
           Remove-Item "Xray-windows-64.zip"
