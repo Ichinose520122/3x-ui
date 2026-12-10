@@ -1,4 +1,4 @@
-[中文](/README.zh_CN.md) | [English](/README.md) | [فارسی](/README.fa_IR.md) | [العربية](/README.ar_EG.md) | [Español](/README.es_ES.md) | [Русский](/README.ru_RU.md) | [Türkçe](/README.tr_TR.md)
+[中文](/README.md) | [English](/README.en_US.md) | [فارسی](/README.fa_IR.md) | [العربية](/README.ar_EG.md) | [Español](/README.es_ES.md) | [Русский](/README.ru_RU.md) | [Türkçe](/README.tr_TR.md)
 
 <p align="center">
   <picture>
@@ -68,7 +68,7 @@ bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/inst
 
 每个发布资源都会在其旁边附带一个 `.sha256` 校验和。`install.sh` 和更新程序都会据此校验压缩包，不匹配时中止。
 
-完整文档（安装、配置、运维以及完整的 API 参考）请访问 **[Documentation](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/zh/zh)**。
+完整文档（安装、配置、运维以及完整的 API 参考）请访问 **[Documentation](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/zh)**。
 
 ### 无人值守安装
 
