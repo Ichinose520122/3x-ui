@@ -1,0 +1,63 @@
+name: Fork regression tests
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'internal/sub/**'
+      - 'internal/hy2hop/**'
+      - '.github/workflows/fork-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  subscription:
+    # Main and PR builds already run the entire Go suite.
+    if: github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Test subscription rendering
+        run: |
+          mkdir -p internal/web/dist
+          touch internal/web/dist/.gitkeep
+          go test -count=1 -timeout 10m ./internal/sub
+
+  nftables:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:12-slim', 'debian:13-slim', 'ubuntu:24.04']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Compile the isolated test and install nft in the test image
+        env:
+          BASE: ${{ matrix.image }}
+        run: |
+          CGO_ENABLED=0 go test -c -tags hy2integration -o "$RUNNER_TEMP/hy2.test" ./internal/hy2hop
+          docker build -t hy2-test --build-arg BASE="$BASE" - <<'EOF'
+          ARG BASE
+          FROM ${BASE}
+          RUN apt-get update && apt-get install -y --no-install-recommends nftables
+          EOF
+      - name: Check the real nftables lifecycle in a disposable network namespace
+        run: |
+          docker run --rm --network none --cap-drop ALL --cap-add NET_ADMIN \
+            --read-only -v "$RUNNER_TEMP/hy2.test:/hy2.test:ro" hy2-test \
+            /hy2.test -test.v -test.timeout=60s

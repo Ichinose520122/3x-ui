@@ -45,7 +45,7 @@ type SubService struct {
 	wireguardDeviceSelected bool
 	// subscriptionBody is true only when rendering the actual subscription
 	// content a client app imports (raw /sub fetch, /json, /clash). The remark
-	// template's per-client info is emitted there (on the first link); every
+	// template's usage is emitted there for each inbound's first link. Every
 	// other context — the sub info page, the panel's link/QR displays — renders
 	// the name-only template, like Remnawave.
 	subscriptionBody bool
@@ -55,8 +55,9 @@ type SubService struct {
 	// ss2022Base64Userinfo emits a Shadowsocks 2022 userinfo as base64url: Shadowrocket
 	// takes the percent-escapes of the SIP022 form literally (#7146).
 	ss2022Base64Userinfo bool
-	// usageShown emits info once per subscription identity, including twins.
-	// PrepareForRequest resets this per-request state.
+	// Keep separate credentials sharing a subId private, while allowing the
+	// same client's usage on the first visible link of each inbound.
+	usageOwner                 map[string]string
 	usageShown                 map[string]bool
 	showIdentityOnAllLinks     bool
 	subInfoNodeEnable          bool
@@ -167,7 +168,8 @@ func (s *SubService) PrepareForRequest(host string) {
 		}
 	}
 	s.address = host
-	s.usageShown = map[string]bool{}
+	s.usageOwner = nil
+	s.usageShown = nil
 	s.statsByEmail = map[string]xray.ClientTraffic{}
 	s.clientsByInbound = map[int]map[string]model.Client{}
 	s.fullyPrimedInbounds = map[int]bool{}
