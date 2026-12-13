@@ -59,6 +59,7 @@ type SubService struct {
 	// same client's usage on the first visible link of each inbound.
 	usageOwner                 map[string]string
 	usageShown                 map[string]bool
+	inboundNames               map[remarkClient]*inboundNameOrder
 	showIdentityOnAllLinks     bool
 	subInfoNodeEnable          bool
 	subCalendarExpireInclusive bool
@@ -170,6 +171,7 @@ func (s *SubService) PrepareForRequest(host string) {
 	s.address = host
 	s.usageOwner = nil
 	s.usageShown = nil
+	s.inboundNames = nil
 	s.statsByEmail = map[string]xray.ClientTraffic{}
 	s.clientsByInbound = map[int]map[string]model.Client{}
 	s.fullyPrimedInbounds = map[int]bool{}
