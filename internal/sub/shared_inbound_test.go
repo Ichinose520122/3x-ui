@@ -23,11 +23,14 @@ func TestSharedInboundSubscription(t *testing.T) {
 	if err := db.Create(client).Error; err != nil {
 		t.Fatal(err)
 	}
-	for i, label := range []string{"East", "West"} {
+	for i, label := range []string{"East", "West", "North"} {
 		in := &model.Inbound{
-			UserId: 1, Enable: true, Tag: label, Remark: label, Port: 41001 + i,
+			Id: 21 + i*10, UserId: 1, Enable: true, Tag: label, Remark: label, Port: 41001 + i,
 			Protocol: model.VLESS, Settings: `{"clients":[]}`,
 			StreamSettings: `{"network":"tcp","security":"none"}`,
+		}
+		if i == 1 {
+			in.Remark = ""
 		}
 		if err := db.Create(in).Error; err != nil {
 			t.Fatal(err)
@@ -51,7 +54,11 @@ func TestSharedInboundSubscription(t *testing.T) {
 	const host = "sub.example.com"
 	s := NewSubService("{{INBOUND}}-{{EMAIL}}|{{TRAFFIC_USED}}|{{TRAFFIC_LEFT}}|{{TRAFFIC_TOTAL}}")
 	s.subscriptionBody = true
-	want := []string{"East-shared@example.com|20.00GB|80.00GB|100.00GB", "West|20.00GB|80.00GB|100.00GB"}
+	want := []string{
+		"East-shared@example.com|20.00GB|80.00GB|100.00GB",
+		"East-shared@example.com#2|20.00GB|80.00GB|100.00GB",
+		"North|20.00GB|80.00GB|100.00GB",
+	}
 	check := func(format string, names []string) {
 		t.Helper()
 		if !slices.Equal(names, want) {
@@ -114,19 +121,38 @@ func TestSharedInboundSubscription(t *testing.T) {
 func TestSharedInboundUnnamedAndRepeatedHosts(t *testing.T) {
 	s, first, client := hostRemarkService("{{EMAIL}}|{DATA_LEFT}")
 	first.Id = 1
-	second := &model.Inbound{Id: 2, Remark: " "}
+	second := &model.Inbound{Id: 47, Remark: " "}
+	third := &model.Inbound{Id: 8}
 	s.statsByEmail = map[string]xray.ClientTraffic{client.Email: first.ClientStats[0]}
 	for _, tc := range []struct {
 		in   *model.Inbound
 		want string
 	}{
 		{first, "john@example.com|80.00GB"},
-		{second, "Inbound #2|80.00GB"},
+		{second, "john@example.com#2|80.00GB"},
 		{first, "DE"},
-		{second, "Inbound #2"},
+		{second, "john@example.com#2"},
+		{third, "john@example.com#3|80.00GB"},
 	} {
 		if got := s.genHostRemark(tc.in, client, "", ""); got != tc.want {
 			t.Errorf("inbound %d = %q, want %q", tc.in.Id, got, tc.want)
 		}
+	}
+}
+
+func TestSharedInboundNamesAreScopedToClient(t *testing.T) {
+	s, first, client := hostRemarkService("{{INBOUND}}|{{TRAFFIC_LEFT}}")
+	first.Id, first.Remark, client.SubID = 77, "东京", "shared"
+	s.statsByEmail = map[string]xray.ClientTraffic{client.Email: first.ClientStats[0], "twin": {}}
+	second := &model.Inbound{Id: 23}
+	if got := s.genTemplatedRemark(first, client, "", ""); got != "东京|80.00GB" {
+		t.Fatal(got)
+	}
+	twin := model.Client{Email: "twin", SubID: client.SubID}
+	if got := s.genTemplatedRemark(second, twin, "", ""); got != "Inbound #23" {
+		t.Fatalf("shared sub ID borrowed another client's name: %q", got)
+	}
+	if got := s.genTemplatedRemark(second, client, "", ""); got != "东京#2|80.00GB" {
+		t.Fatal(got)
 	}
 }

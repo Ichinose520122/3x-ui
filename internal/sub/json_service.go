@@ -472,8 +472,9 @@ func (s *SubJsonService) hiddenMemberConfig(subReq *SubService, inbound *model.I
 	if subReq.rendered.spent() {
 		return nil
 	}
-	owner, shown := maps.Clone(subReq.usageOwner), maps.Clone(subReq.usageShown)
-	defer func() { subReq.usageOwner, subReq.usageShown = owner, shown }()
+	owner, shown, names := subReq.usageOwner, subReq.usageShown, subReq.inboundNames
+	subReq.usageOwner, subReq.usageShown, subReq.inboundNames = nil, nil, nil
+	defer func() { subReq.usageOwner, subReq.usageShown, subReq.inboundNames = owner, shown, names }()
 	return s.getConfig(subReq, inbound, client, host)
 }
 

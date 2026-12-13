@@ -32,6 +32,8 @@ is protocol functionality and remains available.
 - Run `go test ./internal/sub ./internal/hy2hop` after merging. Verify one
   client on two inbounds in raw, JSON and Clash. The first link per inbound
   can show the shared usage. The subscription header counts the quota once.
+  An unnamed second inbound inherits the first visible label with `#2` appended
+  before the usage fields. Numbers follow the client's visible inbound order.
   Repeated hosts, distinct credentials sharing a subscription ID and the
   dedicated information node retain their own display rules.
 - The Fork regression tests workflow checks the nftables lifecycle in isolated
@@ -50,11 +52,27 @@ is protocol functionality and remains available.
    Check new upstream files and routes for new sponsorship integrations.
 3. Run frontend type checking, lint, affected tests, and the production build.
    Regenerate schemas/OpenAPI if their sources changed.
-4. Commit and push the merge. Create the fork's version tag on that merge commit,
-   not on the upstream commit. Never move an already published release tag.
-5. Run the release workflow for that tag if it did not trigger automatically.
-   Publication waits for backend tests, all eight platform builds, and asset
-   checksum verification.
+4. Push the tested release commit to this fork's `main` with the stable version
+   in `internal/config/version`. Check that the remote tip is the intended commit.
+5. From the repository root, run `python3 scripts/ensure_release.py --create-tag vX.Y.Z`
+   with the matching version, Python 3.10+ and an authenticated GitHub CLI.
+   This creates the tag on the remote main commit and checks both build queues
+   even when GitHub delivers no automatic events. It never moves existing tags.
+   Publication waits for backend tests, all eight platform builds and checksums.
+
+## Missing release runs
+
+Tag pushes normally trigger `release.yml` and `docker.yml`. The separate
+`Check stable release triggers` workflow checks tag creation and runs every
+six hours when scheduled workflows are available. It only considers the current
+main commit, a matching version tag and a commit age of at most 48 hours.
+After a grace period it rechecks the refs and queues only missing workflows.
+Failed or cancelled runs require review. A dev build on main does not count.
+
+Run `python3 scripts/ensure_release.py` for a read-only check. Pass `--dispatch`
+to recover missing builds of a recent tagged main commit from a maintainer
+machine if GitHub's automatic events are unavailable. The script targets
+`Ichinose520122/3x-ui` and does not change repository permissions.
 
 Existing script installations can use this fork's `update.sh` in place after the
 new stable release is published. Upstream changes are not synchronized

@@ -23,7 +23,7 @@
 > [!IMPORTANT]
 > 本项目仅供个人使用。请勿将其用于非法目的，也请勿在生产环境中使用。
 
-**[v3.12.2](https://github.com/Ichinose520122/3x-ui/pull/2)** — 修复了同一客户端绑定多个入站时，后续节点名称或共享流量信息缺失的问题。升级面板后，请在客户端刷新订阅。
+**[v3.12.3](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.3)** — 订阅中未命名的后续入站沿用第一个节点的名称，并按显示顺序添加编号，例如 `东京#2`。已填写的入站备注和共享流量保持不变。升级面板后，请刷新订阅。
 
 ## 本分支特性
 
@@ -62,10 +62,10 @@
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-若要安装特定版本，请在命令后附加对应的标签（例如 `v3.12.2`）：
+若要安装特定版本，请在命令后附加对应的标签（例如 `v3.12.3`）：
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.2
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.3
 ```
 
 若要安装滚动更新的 **dev** 版本（来自 `main` 的最新逐次提交预发布版本，而非稳定版本），请传入 `dev-latest`：

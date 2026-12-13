@@ -667,6 +667,48 @@ func inboundSecurity(inbound *model.Inbound) string {
 	return security
 }
 
+type remarkClient struct{ subID, email string }
+
+type inboundNameOrder struct {
+	first    string
+	position map[int]int
+}
+
+// Keep numbering in subscription order. Multiple hosts on one inbound share
+// a position. Never borrow another credential's name, even on a shared sub ID.
+func (s *SubService) fallbackInboundName(ctx remarkContext, name string) string {
+	if s.inboundNames == nil {
+		s.inboundNames = make(map[remarkClient]*inboundNameOrder)
+	}
+	key := remarkClient{ctx.client.SubID, ctx.client.Email}
+	order := s.inboundNames[key]
+	if order == nil {
+		order = &inboundNameOrder{position: make(map[int]int)}
+		s.inboundNames[key] = order
+	}
+	id := ctx.inbound.Id
+	if order.position[id] == 0 {
+		order.position[id] = len(order.position) + 1
+	}
+	label := strings.TrimSpace(ctx.inbound.Remark)
+	if order.position[id] == 1 && order.first == "" {
+		order.first = name
+		if order.first == "" {
+			order.first = label
+		}
+	}
+	if name != "" {
+		return ""
+	}
+	if label != "" {
+		return label
+	}
+	if n := order.position[id]; n > 1 && order.first != "" {
+		return fmt.Sprintf("%s#%d", order.first, n)
+	}
+	return fmt.Sprintf("Inbound #%d", id)
+}
+
 // genTemplatedRemark expands the remark template for one client. hostRemark is
 // the host endpoint's remark (empty for a plain inbound); it backs the {{HOST}}
 // token only and never substitutes the inbound remark as the config name.
@@ -682,17 +724,15 @@ func (s *SubService) genTemplatedRemark(inbound *model.Inbound, client model.Cli
 	var tmpl string
 	if s.subscriptionBody {
 		tmpl = s.effectiveTemplate(client, inbound.Id)
-		// After filtering, an email-only name can leave just the usage block.
-		// Use the inbound's public label without exposing suppressed credentials.
-		if inbound.Id > 0 && strings.TrimSpace(expandRemarkVars(filterRemarkTemplate(tmpl, usageInfoTokens), ctx)) == "" {
-			label := strings.TrimSpace(inbound.Remark)
-			if label == "" {
-				label = fmt.Sprintf("Inbound #%d", inbound.Id)
+		if inbound.Id > 0 {
+			// Cache only the name. Usage and expiry belong to the current link.
+			name := strings.TrimSpace(expandRemarkVars(filterRemarkTemplate(tmpl, usageInfoTokens), ctx))
+			if label := s.fallbackInboundName(ctx, name); label != "" {
+				if usage := expandRemarkVars(tmpl, ctx); strings.TrimSpace(usage) != "" {
+					return label + "|" + usage
+				}
+				return label
 			}
-			if usage := expandRemarkVars(tmpl, ctx); strings.TrimSpace(usage) != "" {
-				return label + "|" + usage
-			}
-			return label
 		}
 	} else {
 		tmpl = filterRemarkTemplate(translateUISingleBrackets(s.remarkTemplate), displayRemoveTokens)

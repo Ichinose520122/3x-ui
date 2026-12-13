@@ -1,0 +1,53 @@
+name: Check stable release triggers
+
+on:
+  create:
+  # Catch a dropped create event as well as a dropped push. Only recent,
+  # version-matched main tags are eligible. Existing runs are never retried.
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/ensure-release.yml'
+      - 'scripts/ensure_release.py'
+      - 'scripts/test_ensure_release.py'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts -p 'test_ensure_release.py'
+
+  check:
+    if: >-
+      github.repository == 'Ichinose520122/3x-ui' &&
+      ((github.event_name == 'create' && startsWith(github.ref, 'refs/tags/v')) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       github.event_name == 'schedule')
+    concurrency:
+      group: check-stable-release
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check both workflows for the current version tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_TAG: ${{ github.event_name == 'create' && github.ref_name || '' }}
+        run: python3 scripts/ensure_release.py --dispatch --expected-tag "$EXPECTED_TAG"
