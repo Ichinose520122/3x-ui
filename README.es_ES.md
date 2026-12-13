@@ -23,7 +23,7 @@ Construido como un fork mejorado del proyecto X-UI original, 3X-UI añade un sop
 > [!IMPORTANT]
 > Este proyecto está destinado únicamente al uso personal. Por favor, no lo uses para fines ilegales ni en un entorno de producción.
 
-**[v3.12.2](https://github.com/Ichinose520122/3x-ui/pull/2)** — Se corrigió un problema por el que faltaban nombres de nodos o datos de consumo compartido al vincular un cliente a varias entradas. Tras actualizar el panel, actualiza la suscripción en la aplicación cliente.
+**[v3.12.3](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.3)** — Las entradas sin nombre usan el nombre del primer nodo y su posición en la suscripción, por ejemplo `Tokyo#2`. Se conservan los nombres configurados y el consumo compartido. Actualiza la suscripción tras actualizar el panel.
 
 ## Características
 
@@ -54,10 +54,10 @@ Construido como un fork mejorado del proyecto X-UI original, 3X-UI añade un sop
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-Para instalar una versión específica, añade su etiqueta (p. ej. `v3.12.2`):
+Para instalar una versión específica, añade su etiqueta (p. ej. `v3.12.3`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.2
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.3
 ```
 
 Para instalar la versión **dev** continua (la última prelanzamiento por commit desde `main`, no una versión estable), pasa `dev-latest`:
