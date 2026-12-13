@@ -46,16 +46,16 @@
 ## Быстрый старт
 
 > [!NOTE]
-> Установка и обновление этого форка используют только Releases этого репозитория. Перед выполнением команд соберите и опубликуйте нужную версию здесь: файлы релизов исходного проекта не копируются автоматически. Образ Docker также нужно опубликовать из этого форка.
+> Установка и обновление используют [релизы этого репозитория](https://github.com/Ichinose520122/3x-ui/releases). Выберите опубликованный тег с архивом для вашей архитектуры.
 
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-Чтобы установить конкретную версию, добавьте её тег (например, `v3.7.0`):
+Чтобы установить конкретную версию, добавьте её тег (например, `v3.12.1`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
 ```
 
 Чтобы установить скользящую **dev**-сборку (новейший предварительный релиз по каждому коммиту из ветки `main`, а не стабильный релиз), передайте `dev-latest`:
@@ -68,7 +68,7 @@ bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/inst
 
 Каждый файл релиза публикуется вместе с контрольной суммой `.sha256`. И `install.sh`, и программа обновления сверяют архив с этой суммой и прерывают работу при несовпадении.
 
-Полную документацию — установка, настройка, эксплуатация и полный справочник API — смотрите на **[Documentation](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/ru/ru)**.
+Полную документацию — установка, настройка, эксплуатация и полный справочник API — смотрите на **[Documentation](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/ru)**.
 
 ### Автоматическая установка
 
@@ -148,7 +148,7 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/ichinose520122/3
 | `XUI_NODE_TOKEN_KEY_FILE` | JSON-связка ключей (режим `0600`) с идентификатором активного ключа и 32-байтными ключами в base64 | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | Один 32-байтный ключ в base64; используется, только если файл ключей не удалось загрузить | — |
 
-Полный список — в [справочнике переменных окружения](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/ru/ru/docs/reference/env-vars).
+Полный список — в [справочнике переменных окружения](docs/content/docs/ru/reference/env-vars.mdx).
 
 ## Поддерживаемые языки
 

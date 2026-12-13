@@ -1,10 +1,13 @@
 name: Fork regression tests
 
 on:
-  push:
-    branches: [main, 'fix/**', 'feature/**']
+  pull_request:
     paths:
-      - 'internal/sub/**'
+      - 'internal/hy2hop/**'
+      - '.github/workflows/fork-checks.yml'
+  push:
+    branches: [main]
+    paths:
       - 'internal/hy2hop/**'
       - '.github/workflows/fork-checks.yml'
   workflow_dispatch:
@@ -15,7 +18,7 @@ permissions:
 jobs:
   subscription:
     # Main and PR builds already run the entire Go suite.
-    if: github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

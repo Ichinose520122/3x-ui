@@ -46,16 +46,16 @@ Orijinal X-UI projesinin geliştirilmiş bir çatallaması (fork) olarak inşa e
 ## Hızlı Başlangıç
 
 > [!NOTE]
-> Bu fork, kurulum ve güncelleme için yalnızca kendi Releases dosyalarını kullanır. Komutları çalıştırmadan önce bu depoda bir sürüm derleyip yayımlayın; asıl projenin sürüm dosyaları otomatik kopyalanmaz. Docker imajı da bu fork tarafından yayımlanmalıdır.
+> Kurulum ve güncellemeler [bu deponun sürümlerini](https://github.com/Ichinose520122/3x-ui/releases) kullanır. Mimarinize uygun bir arşiv içeren yayımlanmış bir etiket seçin.
 
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-Belirli bir sürümü kurmak için, etiketini (ör. `v3.7.0`) ekleyin:
+Belirli bir sürümü kurmak için, etiketini (ör. `v3.12.1`) ekleyin:
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
 ```
 
 Sürekli güncellenen **dev** sürümünü (kararlı bir sürüm değil; `main` dalından her commit'te oluşturulan en son ön sürüm) kurmak için `dev-latest` değerini geçirin:
@@ -148,7 +148,7 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/ichinose520122/3
 | `XUI_NODE_TOKEN_KEY_FILE` | Etkin anahtar kimliğini ve base64 kodlu 32 baytlık anahtarlarını içeren JSON anahtarlığı (mod `0600`) | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | Tek bir base64 kodlu 32 baytlık anahtar; yalnızca anahtar dosyası yüklenemediğinde kullanılır | — |
 
-Tam liste [ortam değişkenleri referansında](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/en/reference/env-vars.mdx) yer alır.
+Tam liste [ortam değişkenleri referansında](docs/content/docs/en/reference/env-vars.mdx) yer alır.
 
 ## Desteklenen Diller
 

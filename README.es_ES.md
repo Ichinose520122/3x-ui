@@ -46,16 +46,16 @@ Construido como un fork mejorado del proyecto X-UI original, 3X-UI añade un sop
 ## Inicio Rápido
 
 > [!NOTE]
-> Este fork instala y actualiza solo desde sus propias Releases. Publica una compilación en este repositorio antes de usar estos comandos; los archivos de las versiones originales no se copian automáticamente. La imagen Docker también debe publicarse desde este fork.
+> La instalación y las actualizaciones usan las [versiones de este repositorio](https://github.com/Ichinose520122/3x-ui/releases). Elige una etiqueta publicada que incluya un paquete para tu arquitectura.
 
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-Para instalar una versión específica, añade su etiqueta (p. ej. `v3.7.0`):
+Para instalar una versión específica, añade su etiqueta (p. ej. `v3.12.1`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
 ```
 
 Para instalar la versión **dev** continua (la última prelanzamiento por commit desde `main`, no una versión estable), pasa `dev-latest`:
@@ -148,7 +148,7 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/ichinose520122/3
 | `XUI_NODE_TOKEN_KEY_FILE` | Llavero JSON (modo `0600`) con el id de la clave activa y sus claves de 32 bytes en base64 | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | Una única clave de 32 bytes en base64, usada solo si no se puede cargar el archivo de claves | — |
 
-La lista completa está en la [referencia de variables de entorno](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/en/reference/env-vars.mdx).
+La lista completa está en la [referencia de variables de entorno](docs/content/docs/en/reference/env-vars.mdx).
 
 ## Idiomas Compatibles
 

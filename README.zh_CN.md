@@ -23,6 +23,14 @@
 > [!IMPORTANT]
 > 本项目仅供个人使用。请勿将其用于非法目的，也请勿在生产环境中使用。
 
+## 本分支特性
+
+本分支跟进 [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) 的稳定版本，默认提供简体中文说明。
+
+- **多入站共享用量** — 同一客户端绑定多个入站时，Raw、JSON 和 Clash 订阅中每个入站的首条链接可按模板显示同一份用量，订阅总额度只计算一次。启用独立信息节点时，用量集中显示在信息节点上。
+- **Hysteria2 端口跳跃** — 可选用面板管理 UDP 转发，随入站配置变更更新规则。使用条件见[入站配置](docs/content/docs/zh/config/inbounds.mdx#hysteria2-端口跳跃)。
+- **界面与发布** — 移除项目赞助和捐赠入口，优化客户端表格的长文本显示。安装包、更新和 Docker 镜像由本仓库独立发布。
+
 ## 功能特性
 
 - **多协议入站** — VLESS、VMess、Trojan、Shadowsocks、WireGuard、AmneziaWG、TUIC v5、Hysteria2、MTProto、HTTP、SOCKS (Mixed)、Dokodemo-door / Tunnel 和 TUN。
@@ -46,16 +54,16 @@
 ## 快速开始
 
 > [!NOTE]
-> 本 fork 的安装和更新仅使用本仓库的 Releases。执行下方命令前，请先在本仓库构建并发布对应版本；上游 Release 附件不会自动复制。Docker 镜像也需要由本 fork 构建发布。
+> 安装和更新使用[本仓库的发布版本](https://github.com/Ichinose520122/3x-ui/releases)。指定版本时，请选择包含对应系统架构安装包的已发布标签。
 
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-若要安装特定版本，请在命令后附加对应的标签（例如 `v3.7.0`）：
+若要安装特定版本，请在命令后附加对应的标签（例如 `v3.12.1`）：
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
 ```
 
 若要安装滚动更新的 **dev** 版本（来自 `main` 的最新逐次提交预发布版本，而非稳定版本），请传入 `dev-latest`：
@@ -148,7 +156,7 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/ichinose520122/3
 | `XUI_NODE_TOKEN_KEY_FILE` | JSON 密钥环（权限 `0600`），包含活动密钥 ID 及其 base64 编码的 32 字节密钥 | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | 单个 base64 编码的 32 字节密钥，仅在无法加载密钥文件时使用 | — |
 
-完整列表请参阅[环境变量参考](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/zh/zh/docs/reference/env-vars)。
+完整列表请参阅[环境变量参考](docs/content/docs/zh/reference/env-vars.mdx)。
 
 ## 支持的语言
 

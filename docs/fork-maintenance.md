@@ -20,10 +20,31 @@ entries, donation links and funding metadata remain removed. Retaining the
 backend source does not restore those surfaces. MTProto users' own ad-tag setting
 is protocol functionality and remains available.
 
+## Fork regression checks
+
+- Verify the published tag and its Linux archives in this repository before
+  changing the pinned installation example in all eight READMEs. Keep the
+  default README identical to the Simplified Chinese version.
+- Preserve `finalmask.quicParams.udpHop.manageServerPorts` across the frontend
+  schema, form and backend. Check the inbound conflict validator, the background
+  reconciliation job, the Docker nftables package and the Compose capabilities.
+  The switch defaults to off. See the [inbound guide](content/docs/en/config/inbounds.mdx).
+- Run `go test ./internal/sub ./internal/hy2hop` after merging. Verify one
+  client on two inbounds in raw, JSON and Clash. The first link per inbound
+  can show the shared usage. The subscription header counts the quota once.
+  Repeated hosts, distinct credentials sharing a subscription ID and the
+  dedicated information node retain their own display rules.
+- The Fork regression tests workflow checks the nftables lifecycle in isolated
+  Debian 12, Debian 13 and Ubuntu 24.04 containers on the runner kernel. Run the
+  tagged test only in a disposable network namespace.
+- Docs CI continues to validate the documentation. Pages deployment is manual.
+  Before dispatching it, enable GitHub Pages with GitHub Actions as the source
+  and set `NEXT_PUBLIC_SITE_URL` to the site's public origin.
+
 ## Updating
 
 1. Fetch the upstream stable tag into a separate ref, such as
-   `refs/tags/upstream-v3.10.2`, and merge that ref into this fork's `main`.
+   `refs/tags/upstream-v3.12.0`, and merge that ref into this fork's `main`.
 2. Preserve the build constraints above, removed sponsor/donation surfaces, and
    this fork's download URLs and stable release workflow when resolving conflicts.
    Check new upstream files and routes for new sponsorship integrations.

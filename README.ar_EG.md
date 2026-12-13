@@ -46,16 +46,16 @@
 ## البدء السريع
 
 > [!NOTE]
-> يستخدم هذا الفرع إصدارات هذا المستودع فقط للتثبيت والتحديث. قبل تشغيل الأوامر، ابنِ الإصدار المطلوب وانشره هنا؛ لا تُنسخ ملفات إصدارات المستودع الأصلي تلقائيًا. يجب نشر صورة Docker من هذا الفرع أيضًا.
+> يستخدم هذا الفرع [إصدارات هذا المستودع](https://github.com/Ichinose520122/3x-ui/releases) للتثبيت والتحديث. اختر وسمًا له حزمة تناسب بنية جهازك.
 
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-لتثبيت إصدار محدد، أضِف وسمه (مثل `v3.7.0`):
+لتثبيت إصدار محدد، أضِف وسمه (مثل `v3.12.1`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
 ```
 
 لتثبيت بنية **dev** المتجددة (أحدث إصدار أولي لكل التزام (commit) من `main`، وليس إصدارًا مستقرًا)، مرّر `dev-latest`:
@@ -148,7 +148,7 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/ichinose520122/3
 | `XUI_NODE_TOKEN_KEY_FILE` | حلقة مفاتيح JSON (بأذونات `0600`) تضم معرّف المفتاح النشط ومفاتيح 32 بايت بترميز base64 | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | مفتاح واحد بطول 32 بايت بترميز base64، يُستخدم فقط عند تعذّر تحميل ملف المفاتيح | — |
 
-القائمة الكاملة متوفرة في [مرجع متغيرات البيئة](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/en/reference/env-vars.mdx).
+القائمة الكاملة متوفرة في [مرجع متغيرات البيئة](docs/content/docs/en/reference/env-vars.mdx).
 
 ## اللغات المدعومة
 
