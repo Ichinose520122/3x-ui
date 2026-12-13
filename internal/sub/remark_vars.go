@@ -489,6 +489,19 @@ func isJalaliLeap(y int) bool {
 // synthesized from the client (enable/expiry/total) when no live stats exist —
 // so expiry/total/status tokens still resolve on links that have no counters yet.
 func (s *SubService) statsForClient(inbound *model.Inbound, client model.Client) xray.ClientTraffic {
+	stats := s.lookupClientTraffic(inbound, client)
+	// Match AggregateTrafficByEmails when a node snapshot omits configured limits.
+	// Work on a copy so rendering never modifies a shared counter.
+	if stats.Total == 0 {
+		stats.Total = client.TotalGB
+	}
+	if stats.ExpiryTime == 0 {
+		stats.ExpiryTime = client.ExpiryTime
+	}
+	return stats
+}
+
+func (s *SubService) lookupClientTraffic(inbound *model.Inbound, client model.Client) xray.ClientTraffic {
 	if stats, ok := s.findClientStats(inbound, client.Email); ok {
 		return stats
 	}
@@ -507,11 +520,7 @@ func (s *SubService) statsForClient(inbound *model.Inbound, client model.Client)
 	if stats, ok := s.statsByEmailFromDB(client.Email); ok {
 		return stats
 	}
-	return xray.ClientTraffic{
-		Enable:     client.Enable,
-		ExpiryTime: client.ExpiryTime,
-		Total:      client.TotalGB,
-	}
+	return xray.ClientTraffic{Enable: client.Enable}
 }
 
 // lookupClient resolves the full client (TgID, SubID, comment, …) for an email,

@@ -35,11 +35,12 @@ func TestSharedInboundSubscription(t *testing.T) {
 		if err := db.Create(&model.ClientInbound{ClientId: client.Id, InboundId: in.Id}).Error; err != nil {
 			t.Fatal(err)
 		}
-		// Only one row, deliberately owned by the second inbound.
+		// Only one row, owned by the second inbound. The configured limit
+		// lives on the client even if a node reports zero for the total.
 		if i == 1 {
 			row := &xray.ClientTraffic{
 				InboundId: in.Id, Email: client.Email, Enable: true,
-				Up: 15 * gb, Down: 5 * gb, Total: client.TotalGB,
+				Up: 15 * gb, Down: 5 * gb,
 			}
 			if err := db.Create(row).Error; err != nil {
 				t.Fatal(err)
@@ -93,7 +94,9 @@ func TestSharedInboundSubscription(t *testing.T) {
 		t.Fatal(err)
 	}
 	var clash struct {
-		Proxies []struct{ Name string }
+		Proxies []struct {
+			Name string `yaml:"name"`
+		} `yaml:"proxies"`
 	}
 	if err := yaml.Unmarshal([]byte(body), &clash); err != nil {
 		t.Fatal(err)
