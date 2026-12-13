@@ -23,6 +23,8 @@
 > [!IMPORTANT]
 > 本项目仅供个人使用。请勿将其用于非法目的，也请勿在生产环境中使用。
 
+**[v3.12.2](https://github.com/Ichinose520122/3x-ui/pull/2)** — 修复了同一客户端绑定多个入站时，后续节点名称或共享流量信息缺失的问题。升级面板后，请在客户端刷新订阅。
+
 ## 本分支特性
 
 本分支跟进 [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) 的稳定版本，默认提供简体中文说明。
@@ -60,10 +62,10 @@
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-若要安装特定版本，请在命令后附加对应的标签（例如 `v3.12.1`）：
+若要安装特定版本，请在命令后附加对应的标签（例如 `v3.12.2`）：
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.2
 ```
 
 若要安装滚动更新的 **dev** 版本（来自 `main` 的最新逐次提交预发布版本，而非稳定版本），请传入 `dev-latest`：

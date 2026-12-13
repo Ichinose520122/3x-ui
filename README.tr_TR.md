@@ -23,6 +23,8 @@ Orijinal X-UI projesinin geliştirilmiş bir çatallaması (fork) olarak inşa e
 > [!IMPORTANT]
 > Bu proje yalnızca kişisel kullanım için tasarlanmıştır. Lütfen yasadışı amaçlar için veya üretim (production) ortamında kullanmayın.
 
+**[v3.12.2](https://github.com/Ichinose520122/3x-ui/pull/2)** — Bir istemci birden fazla gelen bağlantıya bağlandığında düğüm adlarının veya ortak trafik kullanımının görünmemesine neden olan sorun giderildi. Paneli güncelledikten sonra istemci uygulamasında aboneliği yenileyin.
+
 ## Özellikler
 
 - **Çoklu protokol destekli gelen bağlantılar (Inbounds)** — VLESS, VMess, Trojan, Shadowsocks, WireGuard, AmneziaWG, TUIC v5, Hysteria2, MTProto, HTTP, SOCKS (Karma), Dokodemo-door / Tunnel ve TUN.
@@ -52,10 +54,10 @@ Orijinal X-UI projesinin geliştirilmiş bir çatallaması (fork) olarak inşa e
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-Belirli bir sürümü kurmak için, etiketini (ör. `v3.12.1`) ekleyin:
+Belirli bir sürümü kurmak için, etiketini (ör. `v3.12.2`) ekleyin:
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.2
 ```
 
 Sürekli güncellenen **dev** sürümünü (kararlı bir sürüm değil; `main` dalından her commit'te oluşturulan en son ön sürüm) kurmak için `dev-latest` değerini geçirin:

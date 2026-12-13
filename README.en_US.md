@@ -23,6 +23,8 @@ Built as an enhanced fork of the original X-UI project, 3X-UI adds broader proto
 > [!IMPORTANT]
 > This project is intended for personal use only. Please do not use it for illegal purposes or in a production environment.
 
+**[v3.12.2](https://github.com/Ichinose520122/3x-ui/pull/2)** — Fixed missing node names and shared usage details when one client uses multiple inbounds. Refresh the subscription in your client app after upgrading the panel.
+
 ## Features of this fork
 
 This fork tracks stable [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) releases and defaults to a Simplified Chinese README.
@@ -60,10 +62,10 @@ This fork tracks stable [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) rele
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-To install a specific version, append its tag (e.g. `v3.12.1`):
+To install a specific version, append its tag (e.g. `v3.12.2`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.2
 ```
 
 To install the rolling **dev** build (latest per-commit pre-release from `main`, not a stable release), pass `dev-latest`:

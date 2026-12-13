@@ -23,6 +23,8 @@
 > [!IMPORTANT]
 > Этот проект предназначен только для личного использования. Пожалуйста, не используйте его в незаконных целях или в производственной среде.
 
+**[v3.12.2](https://github.com/Ichinose520122/3x-ui/pull/2)** — Исправлена потеря имён узлов и данных об общем расходе трафика при привязке одного клиента к нескольким входящим подключениям. После обновления панели обновите подписку в клиентском приложении.
+
 ## Возможности
 
 - **Многопротокольные входящие подключения** — VLESS, VMess, Trojan, Shadowsocks, WireGuard, AmneziaWG, TUIC v5, Hysteria2, MTProto, HTTP, SOCKS (Mixed), Dokodemo-door / Tunnel и TUN.
@@ -52,10 +54,10 @@
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-Чтобы установить конкретную версию, добавьте её тег (например, `v3.12.1`):
+Чтобы установить конкретную версию, добавьте её тег (например, `v3.12.2`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.2
 ```
 
 Чтобы установить скользящую **dev**-сборку (новейший предварительный релиз по каждому коммиту из ветки `main`, а не стабильный релиз), передайте `dev-latest`:

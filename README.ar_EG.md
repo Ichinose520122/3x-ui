@@ -23,6 +23,8 @@
 > [!IMPORTANT]
 > هذا المشروع مخصص للاستخدام الشخصي فقط. يرجى عدم استخدامه لأغراض غير قانونية أو في بيئة إنتاجية.
 
+**[v3.12.2](https://github.com/Ichinose520122/3x-ui/pull/2)** — أُصلحت مشكلة اختفاء أسماء العقد أو بيانات الاستهلاك المشترك عند ربط عميل واحد بعدة اتصالات واردة. بعد ترقية اللوحة، حدّث الاشتراك في تطبيق العميل.
+
 ## الميزات
 
 - **اتصالات واردة متعددة البروتوكولات** — VLESS، VMess، Trojan، Shadowsocks، WireGuard، AmneziaWG، TUIC v5، Hysteria2، MTProto، HTTP، SOCKS (Mixed)، Dokodemo-door / Tunnel و TUN.
@@ -52,10 +54,10 @@
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-لتثبيت إصدار محدد، أضِف وسمه (مثل `v3.12.1`):
+لتثبيت إصدار محدد، أضِف وسمه (مثل `v3.12.2`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.2
 ```
 
 لتثبيت بنية **dev** المتجددة (أحدث إصدار أولي لكل التزام (commit) من `main`، وليس إصدارًا مستقرًا)، مرّر `dev-latest`:

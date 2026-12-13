@@ -23,6 +23,8 @@ Construido como un fork mejorado del proyecto X-UI original, 3X-UI añade un sop
 > [!IMPORTANT]
 > Este proyecto está destinado únicamente al uso personal. Por favor, no lo uses para fines ilegales ni en un entorno de producción.
 
+**[v3.12.2](https://github.com/Ichinose520122/3x-ui/pull/2)** — Se corrigió un problema por el que faltaban nombres de nodos o datos de consumo compartido al vincular un cliente a varias entradas. Tras actualizar el panel, actualiza la suscripción en la aplicación cliente.
+
 ## Características
 
 - **Entradas multiprotocolo** — VLESS, VMess, Trojan, Shadowsocks, WireGuard, AmneziaWG, TUIC v5, Hysteria2, MTProto, HTTP, SOCKS (Mixed), Dokodemo-door / Tunnel y TUN.
@@ -52,10 +54,10 @@ Construido como un fork mejorado del proyecto X-UI original, 3X-UI añade un sop
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-Para instalar una versión específica, añade su etiqueta (p. ej. `v3.12.1`):
+Para instalar una versión específica, añade su etiqueta (p. ej. `v3.12.2`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.2
 ```
 
 Para instalar la versión **dev** continua (la última prelanzamiento por commit desde `main`, no una versión estable), pasa `dev-latest`:
