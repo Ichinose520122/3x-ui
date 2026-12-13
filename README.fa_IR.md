@@ -46,16 +46,16 @@
 ## شروع سریع
 
 > [!NOTE]
-> نصب و به‌روزرسانی این فورک فقط از بخش Releases همین مخزن انجام می‌شود. پیش از اجرای دستورها، نسخه موردنظر را در همین مخزن بسازید و منتشر کنید؛ فایل‌های انتشار بالادستی خودکار کپی نمی‌شوند. تصویر Docker نیز باید در این فورک منتشر شود.
+> نصب و به‌روزرسانی از [انتشارهای همین مخزن](https://github.com/Ichinose520122/3x-ui/releases) انجام می‌شود. برچسبی را انتخاب کنید که بستهٔ معماری دستگاه شما را داشته باشد.
 
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-برای نصب یک نسخه‌ی مشخص، تگ آن را در انتها اضافه کنید (مثلاً `v3.7.0`):
+برای نصب یک نسخه‌ی مشخص، تگ آن را در انتها اضافه کنید (مثلاً `v3.12.1`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
 ```
 
 برای نصب نسخه‌ی غلتانِ **dev** (آخرین پیش‌انتشار به‌ازای هر کامیت از شاخه‌ی `main`، نه یک انتشار پایدار)، مقدار `dev-latest` را پاس دهید:
@@ -68,7 +68,7 @@ bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/inst
 
 هر فایل انتشار به‌همراه یک جمع کنترلی `.sha256` در کنارش منتشر می‌شود. هم `install.sh` و هم به‌روزرسان، آرشیو را در برابر آن جمع کنترلی بررسی می‌کنند و در صورت عدم تطابق متوقف می‌شوند.
 
-برای مستندات کامل — نصب، پیکربندی، بهره‌برداری و مرجع کامل API — به **[Documentation](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/fa/fa)** مراجعه کنید.
+برای مستندات کامل — نصب، پیکربندی، بهره‌برداری و مرجع کامل API — به **[Documentation](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/fa)** مراجعه کنید.
 
 ### نصب بدون نظارت
 
@@ -148,7 +148,7 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/ichinose520122/3
 | `XUI_NODE_TOKEN_KEY_FILE` | حلقه‌کلید JSON (با دسترسی `0600`) شامل شناسه‌ی کلید فعال و کلیدهای ۳۲ بایتی base64 | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | یک کلید ۳۲ بایتی base64 که تنها در صورت بارگذاری‌نشدن فایل کلید استفاده می‌شود | — |
 
-فهرست کامل در [مرجع متغیرهای محیطی](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/fa/fa/docs/reference/env-vars) موجود است.
+فهرست کامل در [مرجع متغیرهای محیطی](docs/content/docs/fa/reference/env-vars.mdx) موجود است.
 
 ## زبان‌های پشتیبانی‌شده
 

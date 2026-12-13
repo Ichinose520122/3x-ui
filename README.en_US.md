@@ -23,6 +23,14 @@ Built as an enhanced fork of the original X-UI project, 3X-UI adds broader proto
 > [!IMPORTANT]
 > This project is intended for personal use only. Please do not use it for illegal purposes or in a production environment.
 
+## Features of this fork
+
+This fork tracks stable [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) releases and defaults to a Simplified Chinese README.
+
+- **Shared usage across inbounds** — Raw, JSON and Clash subscriptions can show the same client's usage on the first link of each inbound. The header counts the quota once. A dedicated information node takes precedence when enabled.
+- **Hysteria2 port hopping** — Optional managed UDP forwarding follows inbound changes. See the [inbound guide](docs/content/docs/en/config/inbounds.mdx#hysteria2-port-hopping).
+- **Interface and releases** — The panel omits project sponsorship and donation links and improves long labels in the client table. This fork publishes its own installers, updates and Docker images.
+
 ## Features
 
 - **Multi-protocol inbounds** — VLESS, VMess, Trojan, Shadowsocks, WireGuard, AmneziaWG, TUIC v5, Hysteria2, MTProto, HTTP, SOCKS (Mixed), Dokodemo-door / Tunnel, and TUN.
@@ -46,16 +54,16 @@ Built as an enhanced fork of the original X-UI project, 3X-UI adds broader proto
 ## Quick Start
 
 > [!NOTE]
-> This fork installs and updates only from its own Releases. Publish a build in this repository before using the commands below; upstream release assets are not copied automatically. Docker images likewise need to be published by this fork.
+> Installations and updates use [this fork’s releases](https://github.com/Ichinose520122/3x-ui/releases). Choose a published tag with an archive for your architecture.
 
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-To install a specific version, append its tag (e.g. `v3.7.0`):
+To install a specific version, append its tag (e.g. `v3.12.1`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.7.0
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.1
 ```
 
 To install the rolling **dev** build (latest per-commit pre-release from `main`, not a stable release), pass `dev-latest`:
@@ -148,7 +156,7 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/ichinose520122/3
 | `XUI_NODE_TOKEN_KEY_FILE` | JSON keyring (mode `0600`) holding the active key id and its base64 32-byte keys | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | A single base64 32-byte key, used only when the key file cannot be loaded | — |
 
-The complete list is on the [environment variables reference](https://github.com/Ichinose520122/3x-ui/tree/main/docs/content/docs/en/reference/env-vars.mdx).
+The complete list is on the [environment variables reference](docs/content/docs/en/reference/env-vars.mdx).
 
 ## Supported Languages
 

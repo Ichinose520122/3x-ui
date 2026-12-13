@@ -489,6 +489,19 @@ func isJalaliLeap(y int) bool {
 // synthesized from the client (enable/expiry/total) when no live stats exist —
 // so expiry/total/status tokens still resolve on links that have no counters yet.
 func (s *SubService) statsForClient(inbound *model.Inbound, client model.Client) xray.ClientTraffic {
+	stats := s.lookupClientTraffic(inbound, client)
+	// Match AggregateTrafficByEmails when a node snapshot omits configured limits.
+	// Work on a copy so rendering never modifies a shared counter.
+	if stats.Total == 0 {
+		stats.Total = client.TotalGB
+	}
+	if stats.ExpiryTime == 0 {
+		stats.ExpiryTime = client.ExpiryTime
+	}
+	return stats
+}
+
+func (s *SubService) lookupClientTraffic(inbound *model.Inbound, client model.Client) xray.ClientTraffic {
 	if stats, ok := s.findClientStats(inbound, client.Email); ok {
 		return stats
 	}
@@ -507,11 +520,7 @@ func (s *SubService) statsForClient(inbound *model.Inbound, client model.Client)
 	if stats, ok := s.statsByEmailFromDB(client.Email); ok {
 		return stats
 	}
-	return xray.ClientTraffic{
-		Enable:     client.Enable,
-		ExpiryTime: client.ExpiryTime,
-		Total:      client.TotalGB,
-	}
+	return xray.ClientTraffic{Enable: client.Enable}
 }
 
 // lookupClient resolves the full client (TgID, SubID, comment, …) for an email,
@@ -540,14 +549,12 @@ var connectionTokens = map[string]bool{
 
 var displayRemoveTokens = mergeTokenSets(usageInfoTokens, connectionTokens)
 
-// firstLinkOnlyBodyTokens are stripped from every subscription-body link after a
-// client's first one: the usage/info tokens plus the per-client EMAIL/USERNAME
-// identity. A client app needs the email once, so repeating it on every link of
-// the same subscription is noise — show it on the first link only, like traffic.
-var firstLinkOnlyBodyTokens = mergeTokenSets(usageInfoTokens, map[string]bool{
+var identityTokens = map[string]bool{
 	"EMAIL":    true,
 	"USERNAME": true,
-})
+}
+
+var firstLinkOnlyBodyTokens = mergeTokenSets(usageInfoTokens, identityTokens)
 
 func mergeTokenSets(sets ...map[string]bool) map[string]bool {
 	out := make(map[string]bool)
@@ -626,20 +633,28 @@ func templateInfoKey(client model.Client) string {
 	return "email:" + client.Email
 }
 
-func (s *SubService) effectiveTemplate(client model.Client) string {
+func (s *SubService) effectiveTemplate(client model.Client, inboundID int) string {
 	translated := translateUISingleBrackets(s.remarkTemplate)
-	if s.usageShown == nil {
+	if s.usageOwner == nil {
+		s.usageOwner = map[string]string{}
 		s.usageShown = map[string]bool{}
 	}
 	key := templateInfoKey(client)
-	if s.subInfoNodeEnable || s.usageShown[key] {
+	owner, seen := s.usageOwner[key]
+	linkKey := strconv.Itoa(inboundID) + ":" + key
+	if s.subInfoNodeEnable || (seen && owner != client.Email) || s.usageShown[linkKey] {
 		remove := firstLinkOnlyBodyTokens
 		if s.showIdentityOnAllLinks {
 			remove = usageInfoTokens
 		}
 		return filterRemarkTemplate(translated, remove)
 	}
-	s.usageShown[key] = true
+	s.usageOwner[key] = client.Email
+	s.usageShown[linkKey] = true
+	if seen && !s.showIdentityOnAllLinks {
+		// A new inbound shares the quota, but the email still appears only once.
+		return filterRemarkTemplate(translated, identityTokens)
+	}
 	return translated
 }
 
@@ -666,7 +681,19 @@ func (s *SubService) genTemplatedRemark(inbound *model.Inbound, client model.Cli
 	}
 	var tmpl string
 	if s.subscriptionBody {
-		tmpl = s.effectiveTemplate(client)
+		tmpl = s.effectiveTemplate(client, inbound.Id)
+		// After filtering, an email-only name can leave just the usage block.
+		// Use the inbound's public label without exposing suppressed credentials.
+		if inbound.Id > 0 && strings.TrimSpace(expandRemarkVars(filterRemarkTemplate(tmpl, usageInfoTokens), ctx)) == "" {
+			label := strings.TrimSpace(inbound.Remark)
+			if label == "" {
+				label = fmt.Sprintf("Inbound #%d", inbound.Id)
+			}
+			if usage := expandRemarkVars(tmpl, ctx); strings.TrimSpace(usage) != "" {
+				return label + "|" + usage
+			}
+			return label
+		}
 	} else {
 		tmpl = filterRemarkTemplate(translateUISingleBrackets(s.remarkTemplate), displayRemoveTokens)
 	}
@@ -678,7 +705,7 @@ func (s *SubService) genTemplatedRemark(inbound *model.Inbound, client model.Cli
 
 // genHostRemark builds one host endpoint's remark for a specific client. With a
 // remark template set it is template-driven (body shows the full template on the
-// first link and the name-only part thereafter; displays render the name-only
+// first link per inbound and the name-only part thereafter; displays render the name-only
 // part). With no template it falls back to inbound, host and email joined by "-".
 func (s *SubService) genHostRemark(inbound *model.Inbound, client model.Client, hostRemark string, transport string) string {
 	if s.remarkTemplate != "" {

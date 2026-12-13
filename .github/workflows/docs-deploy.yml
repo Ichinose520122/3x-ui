@@ -1,18 +1,8 @@
 name: Docs Deploy (GitHub Pages)
 
-# Static-export deploy of docs/ to GitHub Pages. Pages must be enabled in repo
-# settings (Source: GitHub Actions) and the docs.sanaei.dev custom domain
-# attached to this repository. The site URL defaults to the production domain in
-# docs/lib/shared.ts, so NEXT_PUBLIC_SITE_URL is optional.
+# This fork links to the documentation in GitHub. Publishing a separate site
+# is opt-in. Enable Pages (GitHub Actions) and set NEXT_PUBLIC_SITE_URL first.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'docs/**'
-      - 'frontend/src/components/**'
-      - 'frontend/.storybook/**'
-      - 'frontend/package-lock.json'
-      - '.github/workflows/docs-deploy.yml'
   workflow_dispatch:
 
 permissions:
@@ -32,6 +22,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Check the configured documentation origin
+        env:
+          SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          if [[ -z "$SITE_URL" ]]; then
+            echo "::error::Set NEXT_PUBLIC_SITE_URL to the public origin of this fork's Pages site."
+            exit 1
+          fi
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
