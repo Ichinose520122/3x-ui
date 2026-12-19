@@ -1993,6 +1993,14 @@ func (s *InboundService) SetInboundEnable(id int, enable bool) (bool, error) {
 		return false, nil
 	}
 
+	// Check nft availability before acquiring the database writer lock.
+	if enable {
+		candidate := *inbound
+		candidate.Enable = true
+		if err := validateHysteriaHop(&candidate); err != nil {
+			return false, err
+		}
+	}
 	db := database.GetDB()
 	changed := false
 	if err := runSerializedTx(func(tx *gorm.DB) error {
@@ -2006,17 +2014,17 @@ func (s *InboundService) SetInboundEnable(id int, enable bool) (bool, error) {
 		if differentInboundHosts(inbound.NodeID, stored.NodeID) || inbound.Tag != stored.Tag {
 			return inboundmove.ErrIdentityMismatch
 		}
+		if enable && (inbound.Protocol == model.Hysteria || stored.Protocol == model.Hysteria) &&
+			(inbound.Protocol != stored.Protocol || inbound.Port != stored.Port ||
+				inbound.Listen != stored.Listen || inbound.StreamSettings != stored.StreamSettings) {
+			return common.NewError("Hysteria settings changed during activation, retry")
+		}
 		inbound = &stored
 		if inbound.Enable == enable {
 			return nil
 		}
 		// A restored or hand-edited row may reach activation with unchecked ports.
 		if enable {
-			candidate := *inbound
-			candidate.Enable = true
-			if err := validateHysteriaHop(&candidate); err != nil {
-				return err
-			}
 			check := checkPortConflictTx
 			if inbound.NodeID != nil {
 				check = checkHysteriaHopConflictTx
@@ -2083,7 +2091,7 @@ func (s *InboundService) SetInboundEnable(id int, enable bool) (bool, error) {
 		return needRestart, nil
 	}
 
-	runtimeInbound, err := s.buildInboundForLocalRuntime(database.GetDB(), inbound)
+	runtimeInbound, err := s.buildInboundForLocalRuntime(db, inbound)
 	if err != nil {
 		logger.Debug("SetInboundEnable: build runtime config failed:", err)
 		return true, nil

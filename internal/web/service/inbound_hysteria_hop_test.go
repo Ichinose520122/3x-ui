@@ -72,3 +72,22 @@ func TestDesiredHysteriaHops(t *testing.T) {
 		t.Fatalf("clearing opt-in should clear desired rules, got %v, warnings=%v, err=%v", forwards, warnings, err)
 	}
 }
+
+func TestSetInboundEnableRespectsManagedHopOnSameNode(t *testing.T) {
+	setupEnablePortTest(t)
+	node := &model.Node{Name: "hop-node", Address: "127.0.0.1", Port: 2096, Scheme: "https", Enable: true}
+	if err := database.GetDB().Create(node).Error; err != nil {
+		t.Fatal(err)
+	}
+	seedInboundConflictNode(t, "hop-holder", "", 443, model.Hysteria, managedHopStream, `{}`, &node.Id)
+	seedInboundConflictNode(t, "udp-sleeper", "", 20050, model.TUIC, "", `{}`, &node.Id)
+	row := loadInboundByTag(t, "udp-sleeper")
+	disableInboundRow(t, row.Id)
+	_, err := (&InboundService{}).SetInboundEnable(row.Id, true)
+	if err == nil || !strings.Contains(err.Error(), "hop-holder") {
+		t.Fatalf("expected a managed range conflict, got %v", err)
+	}
+	if loadInboundByTag(t, "udp-sleeper").Enable {
+		t.Fatal("the conflicting UDP listener was enabled")
+	}
+}
