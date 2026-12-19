@@ -23,7 +23,7 @@
 > [!IMPORTANT]
 > 本项目仅供个人使用。请勿将其用于非法目的，也请勿在生产环境中使用。
 
-**[v3.12.3](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.3)** — 订阅中未命名的后续入站沿用第一个节点的名称，并按显示顺序添加编号，例如 `东京#2`。已填写的入站备注和共享流量保持不变。升级面板后，请刷新订阅。
+**[v3.12.4](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.4)** — 加强外部订阅重定向检查和页面转义，改进节点恢复与定时任务。新增仪表盘比特率显示、停用入站迁移及 WireGuard 和 AmneziaWG 客户端 AllowedIPs 设置。多入站共享流量、自动编号（如 `东京#2`）和 Hysteria2 端口跳跃保持可用。升级前请备份数据库。
 
 ## 本分支特性
 
@@ -62,10 +62,10 @@
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-若要安装特定版本，请在命令后附加对应的标签（例如 `v3.12.3`）：
+若要安装特定版本，请在命令后附加对应的标签（例如 `v3.12.4`）：
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.3
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.4
 ```
 
 若要安装滚动更新的 **dev** 版本（来自 `main` 的最新逐次提交预发布版本，而非稳定版本），请传入 `dev-latest`：

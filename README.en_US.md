@@ -23,7 +23,7 @@ Built as an enhanced fork of the original X-UI project, 3X-UI adds broader proto
 > [!IMPORTANT]
 > This project is intended for personal use only. Please do not use it for illegal purposes or in a production environment.
 
-**[v3.12.3](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.3)** — Unnamed inbounds now reuse the first node’s name with a suffix such as `Tokyo#2` in subscription order. Existing labels and shared usage are preserved. Refresh your subscription after upgrading.
+**[v3.12.4](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.4)** — Improves redirect checks, page escaping, node recovery and scheduling. Adds dashboard bit rates, migration of disabled inbounds and client AllowedIPs for WireGuard and AmneziaWG. Shared quotas, numbered names and Hysteria2 port hopping are preserved. Back up the database before upgrading.
 
 ## Features of this fork
 
@@ -62,10 +62,10 @@ This fork tracks stable [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) rele
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-To install a specific version, append its tag (e.g. `v3.12.3`):
+To install a specific version, append its tag (e.g. `v3.12.4`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.3
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.4
 ```
 
 To install the rolling **dev** build (latest per-commit pre-release from `main`, not a stable release), pass `dev-latest`:
