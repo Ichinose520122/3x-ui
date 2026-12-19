@@ -23,7 +23,7 @@ Orijinal X-UI projesinin geliştirilmiş bir çatallaması (fork) olarak inşa e
 > [!IMPORTANT]
 > Bu proje yalnızca kişisel kullanım için tasarlanmıştır. Lütfen yasadışı amaçlar için veya üretim (production) ortamında kullanmayın.
 
-**[v3.12.3](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.3)** — Adsız gelen bağlantılar ilk düğümün adını ve abonelik sırasındaki numaralarını alır. Örneğin `Tokyo#2`. Mevcut adlar ve ortak trafik kullanımı korunur. Güncellemeden sonra aboneliği yenileyin.
+**[v3.12.4](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.4)** — Abonelik yönlendirme denetimleri, düğüm kurtarma ve zamanlama iyileştirildi. Bit/sn gösterimi, devre dışı gelen bağlantıları taşıma ve AllowedIPs ayarları eklendi. Güncellemeden önce veritabanını yedekleyin.
 
 ## Özellikler
 
@@ -54,10 +54,10 @@ Orijinal X-UI projesinin geliştirilmiş bir çatallaması (fork) olarak inşa e
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-Belirli bir sürümü kurmak için, etiketini (ör. `v3.12.3`) ekleyin:
+Belirli bir sürümü kurmak için, etiketini (ör. `v3.12.4`) ekleyin:
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.3
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.4
 ```
 
 Sürekli güncellenen **dev** sürümünü (kararlı bir sürüm değil; `main` dalından her commit'te oluşturulan en son ön sürüm) kurmak için `dev-latest` değerini geçirin:

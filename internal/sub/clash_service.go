@@ -249,6 +249,10 @@ func legacyClashProxy(proxy map[string]any) map[string]any {
 	if _, reality := proxy["reality-opts"]; reality {
 		return nil
 	}
+	// Legacy Clash would treat Mihomo's HTTPUpgrade options as ordinary WebSocket.
+	if opts, ok := proxy["ws-opts"].(map[string]any); ok && opts["v2ray-http-upgrade"] == true {
+		return nil
+	}
 
 	var fields []string
 	var cipher string
@@ -1185,10 +1189,13 @@ func (s *SubClashService) applyTransport(proxy map[string]any, network string, s
 			}
 		}
 		return true
-	case "ws":
+	case "ws", "httpupgrade":
 		proxy["network"] = "ws"
-		ws, _ := stream["wsSettings"].(map[string]any)
+		ws, _ := stream[network+"Settings"].(map[string]any)
 		wsOpts := map[string]any{}
+		if network == "httpupgrade" {
+			wsOpts["v2ray-http-upgrade"] = true
+		}
 		if ws != nil {
 			if path, ok := ws["path"].(string); ok && path != "" {
 				wsOpts["path"] = path
@@ -1220,28 +1227,6 @@ func (s *SubClashService) applyTransport(proxy map[string]any, network string, s
 			proxy["grpc-opts"] = grpcOpts
 		}
 		return true
-	case "httpupgrade":
-		proxy["network"] = "httpupgrade"
-		hu, _ := stream["httpupgradeSettings"].(map[string]any)
-		opts := map[string]any{}
-		if hu != nil {
-			if path, ok := hu["path"].(string); ok && path != "" {
-				opts["path"] = path
-			}
-			host := ""
-			if v, ok := hu["host"].(string); ok && v != "" {
-				host = v
-			} else if headers, ok := hu["headers"].(map[string]any); ok {
-				host = searchHost(headers)
-			}
-			if host != "" {
-				opts["headers"] = map[string]any{"Host": host}
-			}
-		}
-		if len(opts) > 0 {
-			proxy["http-upgrade-opts"] = opts
-		}
-		return true
 	case "xhttp":
 		proxy["network"] = "xhttp"
 		xhttp, _ := stream["xhttpSettings"].(map[string]any)
@@ -1255,20 +1240,30 @@ func (s *SubClashService) applyTransport(proxy map[string]any, network string, s
 	}
 }
 
-// tcpHeaderAcceptsRootPath reports whether the inbound's HTTP header accepts "/"; xray-core
-// defaults an absent request path to "/".
+// tcpHeaderAcceptsRootPath reports whether the HTTP header accepts "/", which xray-core uses only for
+// an empty path list; a listed "" stays an exact path, as do the entries of a comma-separated string.
 func tcpHeaderAcceptsRootPath(header map[string]any) bool {
 	request, _ := header["request"].(map[string]any)
-	paths, _ := request["path"].([]any)
-	if len(paths) == 0 {
+	var paths []string
+	switch p := request["path"].(type) {
+	case nil:
 		return true
-	}
-	for _, p := range paths {
-		if p == "/" {
-			return true
+	case []string:
+		paths = p
+	case []any:
+		for _, item := range p {
+			s, ok := item.(string)
+			if !ok {
+				return false
+			}
+			paths = append(paths, s)
 		}
+	case string:
+		paths = strings.Split(p, ",")
+	default:
+		return false
 	}
-	return false
+	return len(paths) == 0 || slices.Contains(paths, "/")
 }
 
 func extractTCPHeaderHost(header map[string]any) string {
