@@ -23,7 +23,9 @@
 > [!IMPORTANT]
 > این پروژه فقط برای استفاده‌ی شخصی در نظر گرفته شده است. لطفاً از آن برای اهداف غیرقانونی یا در محیط تولید (production) استفاده نکنید.
 
-**[v3.12.4](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.4)** — بررسی تغییر مسیر اشتراک‌ها، بازیابی گره‌ها و زمان‌بندی بهبود یافت. نمایش سرعت بر حسب بیت بر ثانیه، انتقال ورودی‌های غیرفعال و تنظیمات AllowedIPs اضافه شد. پیش از ارتقا از پایگاه داده نسخه پشتیبان تهیه کنید.
+**[v3.13.0](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.13.0)** — این نسخه شامل Xray-core v26.12.22 است و در اولین اجرا تنظیمات قدیمی خروجی‌ها و مالتی‌پلکس را منتقل می‌کند. مسیریابی مشترک بین گره‌ها، هشدار افزایش ناگهانی مصرف و خروجی آزمایشی OpenVPN اضافه شده‌اند. در فهرست کاربران می‌توانید عرض ستون‌ها را تغییر دهید، کاربر را کپی کنید و انتخاب‌ها را هنگام تغییر صفحه حفظ کنید.
+
+> پیش از ارتقا از پایگاه داده نسخهٔ پشتیبان بگیرید. اگر از XDRIVE یا `xmc` استفاده می‌کنید، هستهٔ هر دو سمت ارتباط را هم‌زمان به‌روزرسانی کنید. پس از ارتقا اشتراک‌ها را به‌روز کنید.
 
 ## ویژگی‌ها
 
@@ -54,10 +56,10 @@
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-برای نصب یک نسخه‌ی مشخص، تگ آن را در انتها اضافه کنید (مثلاً `v3.12.4`):
+برای نصب یک نسخه‌ی مشخص، تگ آن را در انتها اضافه کنید (مثلاً `v3.13.0`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.4
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.13.0
 ```
 
 برای نصب نسخه‌ی غلتانِ **dev** (آخرین پیش‌انتشار به‌ازای هر کامیت از شاخه‌ی `main`، نه یک انتشار پایدار)، مقدار `dev-latest` را پاس دهید:
@@ -86,7 +88,10 @@ bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/inst
 
 **سیستم‌عامل‌ها:** Ubuntu، Debian، Armbian، Fedora، CentOS، RHEL، AlmaLinux، Rocky Linux، Oracle Linux، Amazon Linux، Virtuozzo، Arch، Manjaro، Parch، openSUSE (Tumbleweed / Leap)، Alpine و Windows.
 
-**معماری‌ها:** `amd64` · `386` · `arm64` (aarch64) · `armv7` · `armv6` · `armv5` · `s390x`.
+**بسته‌ها**
+
+- Linux · `amd64` · `386` · `arm64` · `armv7` · `armv6` · `armv5` · `s390x`
+- Windows · [`amd64`](https://github.com/Ichinose520122/3x-ui/releases/download/v3.13.0/x-ui-windows-amd64.zip)
 
 ## گزینه‌های پایگاه‌داده
 

@@ -23,7 +23,9 @@ Orijinal X-UI projesinin geliştirilmiş bir çatallaması (fork) olarak inşa e
 > [!IMPORTANT]
 > Bu proje yalnızca kişisel kullanım için tasarlanmıştır. Lütfen yasadışı amaçlar için veya üretim (production) ortamında kullanmayın.
 
-**[v3.12.4](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.4)** — Abonelik yönlendirme denetimleri, düğüm kurtarma ve zamanlama iyileştirildi. Bit/sn gösterimi, devre dışı gelen bağlantıları taşıma ve AllowedIPs ayarları eklendi. Güncellemeden önce veritabanını yedekleyin.
+**[v3.13.0](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.13.0)** — Xray-core v26.12.22 ile gelir. İlk başlatmada eski çıkış ve çoklama ayarları dönüştürülür. Düğümler arasında paylaşılan yönlendirme kuralları, ani trafik artışı uyarıları ve deneysel OpenVPN çıkışları eklendi. İstemci listesinde sütun genişliğini ayarlayabilir, istemcileri kopyalayabilir ve sayfalar arasında seçimlerinizi koruyabilirsiniz.
+
+> Güncellemeden önce veritabanını yedekleyin. XDRIVE veya `xmc` kullanıyorsanız bağlantının iki ucundaki çekirdeği aynı anda güncelleyin. Ardından abonelikleri yenileyin.
 
 ## Özellikler
 
@@ -54,10 +56,10 @@ Orijinal X-UI projesinin geliştirilmiş bir çatallaması (fork) olarak inşa e
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-Belirli bir sürümü kurmak için, etiketini (ör. `v3.12.4`) ekleyin:
+Belirli bir sürümü kurmak için, etiketini (ör. `v3.13.0`) ekleyin:
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.4
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.13.0
 ```
 
 Sürekli güncellenen **dev** sürümünü (kararlı bir sürüm değil; `main` dalından her commit'te oluşturulan en son ön sürüm) kurmak için `dev-latest` değerini geçirin:
@@ -86,7 +88,10 @@ sona hiçbir soru sormadan tamamlanır, rastgele kimlik bilgileri oluşturup bun
 
 **İşletim sistemleri:** Ubuntu, Debian, Armbian, Fedora, CentOS, RHEL, AlmaLinux, Rocky Linux, Oracle Linux, Amazon Linux, Virtuozzo, Arch, Manjaro, Parch, openSUSE (Tumbleweed / Leap), Alpine ve Windows.
 
-**Mimariler:** `amd64` · `386` · `arm64` (aarch64) · `armv7` · `armv6` · `armv5` · `s390x`.
+**İndirmeler**
+
+- Linux · `amd64` · `386` · `arm64` · `armv7` · `armv6` · `armv5` · `s390x`
+- Windows · [`amd64`](https://github.com/Ichinose520122/3x-ui/releases/download/v3.13.0/x-ui-windows-amd64.zip)
 
 ## Veritabanı Seçenekleri
 

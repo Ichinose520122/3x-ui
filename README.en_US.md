@@ -23,7 +23,9 @@ Built as an enhanced fork of the original X-UI project, 3X-UI adds broader proto
 > [!IMPORTANT]
 > This project is intended for personal use only. Please do not use it for illegal purposes or in a production environment.
 
-**[v3.12.4](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.4)** — Improves redirect checks, page escaping, node recovery and scheduling. Adds dashboard bit rates, migration of disabled inbounds and client AllowedIPs for WireGuard and AmneziaWG. Shared quotas, numbered names and Hysteria2 port hopping are preserved. Back up the database before upgrading.
+**[v3.13.0](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.13.0)** — Bundles Xray-core v26.12.22 and migrates legacy outbound and multiplexing settings on first start. Adds shared routing across nodes, traffic spike alerts and experimental OpenVPN outbounds. The client list supports resizable columns, cloning and selection across pages.
+
+> Back up the database before upgrading. For XDRIVE or `xmc`, update the core at both ends together. Refresh subscriptions after the upgrade.
 
 ## Features of this fork
 
@@ -62,10 +64,10 @@ This fork tracks stable [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) rele
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-To install a specific version, append its tag (e.g. `v3.12.4`):
+To install a specific version, append its tag (e.g. `v3.13.0`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.4
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.13.0
 ```
 
 To install the rolling **dev** build (latest per-commit pre-release from `main`, not a stable release), pass `dev-latest`:
@@ -94,7 +96,10 @@ zero prompts, generating random credentials and writing them to
 
 **Operating systems:** Ubuntu, Debian, Armbian, Fedora, CentOS, RHEL, AlmaLinux, Rocky Linux, Oracle Linux, Amazon Linux, Virtuozzo, Arch, Manjaro, Parch, openSUSE (Tumbleweed / Leap), Alpine, and Windows.
 
-**Architectures:** `amd64` · `386` · `arm64` (aarch64) · `armv7` · `armv6` · `armv5` · `s390x`.
+**Downloads**
+
+- Linux · `amd64` · `386` · `arm64` · `armv7` · `armv6` · `armv5` · `s390x`
+- Windows · [`amd64`](https://github.com/Ichinose520122/3x-ui/releases/download/v3.13.0/x-ui-windows-amd64.zip)
 
 ## Database Options
 

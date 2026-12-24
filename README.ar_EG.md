@@ -23,7 +23,9 @@
 > [!IMPORTANT]
 > هذا المشروع مخصص للاستخدام الشخصي فقط. يرجى عدم استخدامه لأغراض غير قانونية أو في بيئة إنتاجية.
 
-**[v3.12.4](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.4)** — تحسين التحقق من إعادة توجيه الاشتراكات واستعادة العقد وجدولة المهام. أُضيف عرض السرعة بالبت في الثانية ونقل الاتصالات الواردة المعطلة وإعدادات AllowedIPs. انسخ قاعدة البيانات احتياطيًا قبل الترقية.
+**[v3.13.0](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.13.0)** — يتضمن هذا الإصدار Xray-core v26.12.22 وينقل إعدادات الاتصالات الصادرة وتعدد الإرسال القديمة عند أول تشغيل. يضيف قواعد توجيه مشتركة بين العُقد وتنبيهات لارتفاع استهلاك البيانات ودعمًا تجريبيًا لاتصالات OpenVPN الصادرة. تتيح قائمة العملاء تعديل عرض الأعمدة واستنساخ العملاء والاحتفاظ بالتحديد عند التنقل بين الصفحات.
+
+> انسخ قاعدة البيانات احتياطيًا قبل الترقية. إذا كنت تستخدم XDRIVE أو `xmc`، فحدّث النواة على طرفَي الاتصال معًا. حدّث الاشتراكات بعد الترقية.
 
 ## الميزات
 
@@ -54,10 +56,10 @@
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-لتثبيت إصدار محدد، أضِف وسمه (مثل `v3.12.4`):
+لتثبيت إصدار محدد، أضِف وسمه (مثل `v3.13.0`):
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.4
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.13.0
 ```
 
 لتثبيت بنية **dev** المتجددة (أحدث إصدار أولي لكل التزام (commit) من `main`، وليس إصدارًا مستقرًا)، مرّر `dev-latest`:
@@ -86,7 +88,10 @@ bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/inst
 
 **أنظمة التشغيل:** Ubuntu، Debian، Armbian، Fedora، CentOS، RHEL، AlmaLinux، Rocky Linux، Oracle Linux، Amazon Linux، Virtuozzo، Arch، Manjaro، Parch، openSUSE (Tumbleweed / Leap)، Alpine و Windows.
 
-**المعماريات:** `amd64` · `386` · `arm64` (aarch64) · `armv7` · `armv6` · `armv5` · `s390x`.
+**حزم التثبيت**
+
+- Linux · `amd64` · `386` · `arm64` · `armv7` · `armv6` · `armv5` · `s390x`
+- Windows · [`amd64`](https://github.com/Ichinose520122/3x-ui/releases/download/v3.13.0/x-ui-windows-amd64.zip)
 
 ## خيارات قاعدة البيانات
 

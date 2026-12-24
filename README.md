@@ -23,7 +23,9 @@
 > [!IMPORTANT]
 > 本项目仅供个人使用。请勿将其用于非法目的，也请勿在生产环境中使用。
 
-**[v3.12.4](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.12.4)** — 加强外部订阅重定向检查和页面转义，改进节点恢复与定时任务。新增仪表盘比特率显示、停用入站迁移及 WireGuard 和 AmneziaWG 客户端 AllowedIPs 设置。多入站共享流量、自动编号（如 `东京#2`）和 Hysteria2 端口跳跃保持可用。升级前请备份数据库。
+**[v3.13.0](https://github.com/Ichinose520122/3x-ui/releases/tag/v3.13.0)** — 内置 Xray-core v26.12.22，首次启动时自动迁移旧版出站和多路复用配置。新增跨节点共享路由、短时流量告警和实验性 OpenVPN 出站。客户端列表支持调整列宽、克隆和跨页选择。
+
+> 升级前请备份数据库。使用 XDRIVE 或 `xmc` 时，请同步升级连接两端的内核。升级后请刷新订阅。
 
 ## 本分支特性
 
@@ -62,10 +64,10 @@
 bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh)
 ```
 
-若要安装特定版本，请在命令后附加对应的标签（例如 `v3.12.4`）：
+若要安装特定版本，请在命令后附加对应的标签（例如 `v3.13.0`）：
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.12.4
+bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/install.sh) v3.13.0
 ```
 
 若要安装滚动更新的 **dev** 版本（来自 `main` 的最新逐次提交预发布版本，而非稳定版本），请传入 `dev-latest`：
@@ -94,7 +96,10 @@ bash <(curl -Ls https://raw.githubusercontent.com/Ichinose520122/3x-ui/main/inst
 
 **操作系统：** Ubuntu、Debian、Armbian、Fedora、CentOS、RHEL、AlmaLinux、Rocky Linux、Oracle Linux、Amazon Linux、Virtuozzo、Arch、Manjaro、Parch、openSUSE (Tumbleweed / Leap)、Alpine 和 Windows。
 
-**架构：** `amd64` · `386` · `arm64` (aarch64) · `armv7` · `armv6` · `armv5` · `s390x`。
+**安装包**
+
+- Linux · `amd64` · `386` · `arm64` · `armv7` · `armv6` · `armv5` · `s390x`
+- Windows · [`amd64`](https://github.com/Ichinose520122/3x-ui/releases/download/v3.13.0/x-ui-windows-amd64.zip)
 
 ## 数据库选项
 
