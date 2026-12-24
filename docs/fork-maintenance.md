@@ -4,6 +4,21 @@ This fork follows upstream stable releases while keeping project sponsorship and
 donation surfaces disabled and installation/update URLs pointed at
 `Ichinose520122/3x-ui`.
 
+## Upstream sync policy
+
+The v3.13.0 integration includes the Xray v26.12.22 outbound migrations
+and JSON subscription changes. The v3.12.4 backports through upstream
+`642e6d0b` are recorded in the merge history.
+
+- Keep the fork's existing certificate flow. Omit the upstream IP certificate
+  lifecycle and its installation helpers.
+- Keep the existing Ookla speed test and omit LibreSpeed.
+- Keep the chocolate4u Iran rule sources consistent in the server, installer
+  menu, Docker and release packages. Preserve the bundled IR and RU databases.
+- Check shared traffic and numbering against raw, JSON and Clash subscriptions
+  after any changes to the subscription renderer. Confirm that the OpenAPI
+  output excludes the sponsors route.
+
 ## Sponsor sources
 
 `internal/web/service/panel/sponsor.go` and its upstream test file are retained
@@ -46,7 +61,7 @@ is protocol functionality and remains available.
 ## Updating
 
 1. Fetch the upstream stable tag into a separate ref, such as
-   `refs/tags/upstream-v3.12.0`, and merge that ref into this fork's `main`.
+   `refs/tags/upstream-v3.13.0`, and merge that ref into this fork's `main`.
 2. Preserve the build constraints above, removed sponsor/donation surfaces, and
    this fork's download URLs and stable release workflow when resolving conflicts.
    Check new upstream files and routes for new sponsorship integrations.

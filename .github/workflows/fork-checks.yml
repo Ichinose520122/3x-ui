@@ -4,11 +4,21 @@ on:
   pull_request:
     paths:
       - 'internal/hy2hop/**'
+      - 'internal/web/service/inbound_hysteria_hop*.go'
+      - 'internal/web/service/port_conflict.go'
+      - 'internal/web/job/hysteria_hop_job.go'
+      - 'internal/web/runtime/local.go'
+      - 'frontend/src/lib/xray/forms/transport/FinalMaskForm.tsx'
       - '.github/workflows/fork-checks.yml'
   push:
     branches: [main]
     paths:
       - 'internal/hy2hop/**'
+      - 'internal/web/service/inbound_hysteria_hop*.go'
+      - 'internal/web/service/port_conflict.go'
+      - 'internal/web/job/hysteria_hop_job.go'
+      - 'internal/web/runtime/local.go'
+      - 'frontend/src/lib/xray/forms/transport/FinalMaskForm.tsx'
       - '.github/workflows/fork-checks.yml'
   workflow_dispatch:
 

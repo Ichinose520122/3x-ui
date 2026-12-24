@@ -12,6 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/inbounddetails"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
 )
@@ -48,6 +49,44 @@ func (a *InboundController) getInboundInfo(c *gin.Context) {
 	}
 	result, err := a.inboundService.GetInboundInfo(c.Request.Context(), user.Id, id, page)
 	jsonObj(c, result, err)
+}
+
+func (a *InboundController) getInboundBadgeClients(c *gin.Context) {
+	user := session.GetLoginUser(c)
+	if user == nil {
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+	c.Header("Cache-Control", "no-store")
+	id, idErr := strconv.Atoi(c.Param("id"))
+	query, err := inbounddetails.Parse(c.Query("category"), c.Query("page"), c.Query("pageSize"), c.Query("revision"))
+	if idErr != nil || id <= 0 || err != nil {
+		jsonObj(c, nil, fmt.Errorf("invalid inbound badge query"))
+		return
+	}
+	result, err := a.inboundService.GetInboundBadgeClients(c.Request.Context(), user.Id, id, query)
+	jsonObj(c, result, err)
+}
+
+func (a *InboundController) getMixedProxyLinks(c *gin.Context) {
+	// The links carry every account's password; a refusal is not cached either.
+	c.Header("Cache-Control", "no-store")
+	user := session.GetLoginUser(c)
+	if user == nil {
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id <= 0 {
+		jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.obtain"), fmt.Errorf("invalid inbound id"))
+		return
+	}
+	links, err := a.inboundService.GetMixedProxyLinks(resolveHost(c), user.Id, id)
+	if err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.obtain"), err)
+		return
+	}
+	jsonObj(c, links, nil)
 }
 
 func (a *InboundController) exportInboundPeers(c *gin.Context) {
