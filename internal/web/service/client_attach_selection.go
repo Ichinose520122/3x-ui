@@ -129,10 +129,10 @@ func attachFilter(sourceID int, search, group string) (string, []any) {
 		}
 		const like = " LIKE ? ESCAPE '\\'"
 		predicates := []string{"LOWER(c.email)" + like, "LOWER(" + col + ")" + like}
-		pattern := "%" + escapeLikeLiteral(strings.ToLower(search)) + "%"
+		pattern := "%" + EscapeLikeLiteral(strings.ToLower(search)) + "%"
 		args = append(args, pattern, pattern)
 		for _, variant := range caseVariants(search) {
-			pattern := "%" + escapeLikeLiteral(variant) + "%"
+			pattern := "%" + EscapeLikeLiteral(variant) + "%"
 			predicates = append(predicates, "c.email"+like, col+like)
 			args = append(args, pattern, pattern)
 		}
@@ -246,6 +246,7 @@ func (s *ClientService) ListAttachCandidates(ctx context.Context, p AttachCandid
 }
 
 func (s *ClientService) BulkAttachSelection(ctx context.Context, inboundSvc *InboundService, targets []int, selection AttachSelection) (*AttachSelectionResult, bool, error) {
+	generation := database.ConnectionGeneration()
 	db := database.GetDB().WithContext(ctx)
 	targets, err := attachScope(db, selection.SourceID, targets)
 	if err != nil {
@@ -311,7 +312,7 @@ func (s *ClientService) BulkAttachSelection(ctx context.Context, inboundSvc *Inb
 	if err := ctx.Err(); err != nil {
 		return nil, false, err
 	}
-	result, restart, err := s.bulkAttachRecords(inboundSvc, records, targets, &BulkAttachResult{})
+	result, restart, err := s.bulkAttachRecords(inboundSvc, records, targets, &BulkAttachResult{}, generation)
 	if err != nil {
 		return nil, restart, err
 	}

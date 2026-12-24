@@ -192,13 +192,7 @@ func applyNodeClientIpChanges(tx *gorm.DB, guid string, changes []nodeClientIpCh
 }
 
 func nodeClientIpSnapshot(row model.NodeClientIp) clause.Expression {
-	id := clause.Column{Table: clause.CurrentTable, Name: "id"}
-	ips := clause.Column{Table: clause.CurrentTable, Name: "ips"}
-	content := clause.Expression(clause.Eq{Column: ips, Value: row.Ips})
-	if row.Ips == "" {
-		content = clause.Or(content, clause.Eq{Column: ips, Value: nil})
-	}
-	return clause.And(clause.Eq{Column: id, Value: row.Id}, content)
+	return clientIpSnapshot(row.Id, row.Ips)
 }
 
 // ErrIneligibleNodeIPReport identifies work invalidated while in flight.
@@ -496,7 +490,16 @@ func scopeNodeClientIps(db *gorm.DB, node *model.Node, trees map[string]map[stri
 	if panelGuid, err := (&SettingService{}).GetPanelGuid(); err == nil {
 		delete(allowed, panelGuid)
 	}
-	attached, err := nodeAttachedEmails(db, node.Id)
+	var candidates []string
+	for guid, perEmail := range trees {
+		if _, ok := allowed[guid]; !ok {
+			continue
+		}
+		for email := range perEmail {
+			candidates = append(candidates, email)
+		}
+	}
+	attached, err := nodeAttachedEmailSubset(db, node.Id, candidates)
 	if err != nil {
 		return nil, err
 	}

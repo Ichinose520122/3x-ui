@@ -7,7 +7,6 @@ import { renderWithProviders } from './test-utils';
 const { get, chart } = vi.hoisted(() => ({ get: vi.fn(), chart: vi.fn() }));
 
 vi.mock('@/layouts/AppSidebar', () => ({ default: () => null }));
-vi.mock('@/components/sponsor/SponsorSlot', () => ({ default: () => null }));
 vi.mock('@/components/viz', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/components/viz')>();
   return {

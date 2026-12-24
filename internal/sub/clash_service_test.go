@@ -929,6 +929,22 @@ func TestBuildXhttpClashOpts_XmuxMapsToReuseSettings(t *testing.T) {
 		}
 	})
 
+	// Sub-test 3b: a negative period turns the idle ping off and must survive
+	t.Run("NegativeKeepAlivePeriod", func(t *testing.T) {
+		xhttp := map[string]any{
+			"path": "/",
+			"xmux": map[string]any{"hKeepAlivePeriod": float64(-1)},
+		}
+		opts := buildXhttpClashOpts(xhttp)
+		if opts == nil {
+			t.Fatal("expected non-nil opts")
+		}
+		reuse, ok := opts["reuse-settings"].(map[string]any)
+		if !ok || reuse["h-keep-alive-period"] != float64(-1) {
+			t.Fatalf("h-keep-alive-period = %#v, want -1", opts["reuse-settings"])
+		}
+	})
+
 	// Sub-test 4: hKeepAlivePeriod=0 should be filtered
 	t.Run("ZeroKeepAlivePeriod", func(t *testing.T) {
 		xhttp := map[string]any{
@@ -1762,8 +1778,15 @@ func TestWrappedXhttpDownloadExports(t *testing.T) {
 		t.Fatalf("subscription stream: %#v", xh)
 	}
 	ds := buildXhttpClashOpts(xh)["download-settings"].(map[string]any)
-	if ds["server"] != "down.test" || ds["port"] != float64(9443) || ds["path"] != "/down" || ds["tls"] != true || ds["servername"] != "download.test" || ds["reality-opts"].(map[string]any)["public-key"] != "client-key" || ds["reuse-settings"].(map[string]any)["max-connections"] != "2" {
+	if ds["server"] != "down.test" || ds["port"] != 9443 || ds["path"] != "/down" || ds["tls"] != true || ds["servername"] != "download.test" || ds["reality-opts"].(map[string]any)["public-key"] != "client-key" || ds["reuse-settings"].(map[string]any)["max-connections"] != "2" {
 		t.Fatalf("download-settings: %#v", ds)
+	}
+	yamlBytes, err := marshalClashYAML(ds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(yamlBytes), "port: 9443\n") {
+		t.Fatalf("download-settings port was not emitted as an integer:\n%s", yamlBytes)
 	}
 	listener, _ := model.StripInboundXhttpClientFields(raw)
 	if strings.Contains(listener, "downloadSettings") || strings.Contains(listener, "ignored") {

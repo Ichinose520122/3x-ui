@@ -3,6 +3,12 @@ import { z } from 'zod';
 export const BlockerCodeSchema = z.string();
 export type BlockerCode = z.infer<typeof BlockerCodeSchema>;
 
+export const CategorySchema = z.string();
+export type Category = z.infer<typeof CategorySchema>;
+
+export const CountsSchema = z.lazy(() => InboundSummaryCountsSchema);
+export type Counts = z.infer<typeof CountsSchema>;
+
 export const DeletePendingReasonSchema = z.string();
 export type DeletePendingReason = z.infer<typeof DeletePendingReasonSchema>;
 
@@ -11,6 +17,9 @@ export type GeoKind = z.infer<typeof GeoKindSchema>;
 
 export const MasterClientCertProviderSchema = z.unknown();
 export type MasterClientCertProvider = z.infer<typeof MasterClientCertProviderSchema>;
+
+export const MasterGuidProviderSchema = z.unknown();
+export type MasterGuidProvider = z.infer<typeof MasterGuidProviderSchema>;
 
 export const OnlineAPISupportSchema = z.number().int();
 export type OnlineAPISupport = z.infer<typeof OnlineAPISupportSchema>;
@@ -21,7 +30,15 @@ export type ProcessState = z.infer<typeof ProcessStateSchema>;
 export const ProtocolSchema = z.string();
 export type Protocol = z.infer<typeof ProtocolSchema>;
 
+export const ReplicaRetireConflictSchema = z.string();
+export type ReplicaRetireConflict = z.infer<typeof ReplicaRetireConflictSchema>;
+
+export const RowSchema = z.lazy(() => InboundSummaryRowSchema);
+export type Row = z.infer<typeof RowSchema>;
+
 export const AllSettingSchema = z.object({
+  clientTrafficAlertMB: z.number().int().min(0).max(104857600),
+  clientTrafficAlertMinutes: z.number().int().min(0).max(1440),
   datepicker: z.string(),
   discordAdminIds: z.string(),
   discordBotBackup: z.boolean(),
@@ -39,6 +56,7 @@ export const AllSettingSchema = z.object({
   externalTrafficInformInterval: z.number().int(),
   externalTrafficInformURI: z.string(),
   happLinkEnable: z.boolean(),
+  inboundListOrder: z.string(),
   ipLimitAllowlist: z.string(),
   ldapAutoCreate: z.boolean(),
   ldapAutoDelete: z.boolean(),
@@ -132,6 +150,7 @@ export const AllSettingSchema = z.object({
   subHappTunType: z.string(),
   subHideSettings: z.boolean(),
   subHostSortMode: z.string(),
+  subHwidManualImportOnPage: z.boolean(),
   subHwidRejectWithConfig: z.boolean(),
   subIncyAnnounceUrl: z.string(),
   subIncyAppAutoDetect: z.boolean(),
@@ -229,6 +248,8 @@ export const AllSettingSchema = z.object({
 export type AllSetting = z.infer<typeof AllSettingSchema>;
 
 export const AllSettingViewSchema = z.object({
+  clientTrafficAlertMB: z.number().int().min(0).max(104857600),
+  clientTrafficAlertMinutes: z.number().int().min(0).max(1440),
   datepicker: z.string(),
   discordAdminIds: z.string(),
   discordBotBackup: z.boolean(),
@@ -256,6 +277,7 @@ export const AllSettingViewSchema = z.object({
   hasWarpSecret: z.boolean(),
   hasWechatToken: z.boolean(),
   hasWechatWebhookURL: z.boolean(),
+  inboundListOrder: z.string(),
   ipLimitAllowlist: z.string(),
   ldapAutoCreate: z.boolean(),
   ldapAutoDelete: z.boolean(),
@@ -349,6 +371,7 @@ export const AllSettingViewSchema = z.object({
   subHappTunType: z.string(),
   subHideSettings: z.boolean(),
   subHostSortMode: z.string(),
+  subHwidManualImportOnPage: z.boolean(),
   subHwidRejectWithConfig: z.boolean(),
   subIncyAnnounceUrl: z.string(),
   subIncyAppAutoDetect: z.boolean(),
@@ -798,6 +821,13 @@ export const ClientSlimSchema = z.object({
 });
 export type ClientSlim = z.infer<typeof ClientSlimSchema>;
 
+export const ClientSubLinkIdentitySchema = z.object({
+  email: z.string(),
+  id: z.number().int(),
+  subId: z.string(),
+});
+export type ClientSubLinkIdentity = z.infer<typeof ClientSubLinkIdentitySchema>;
+
 export const ClientTrafficSchema = z.object({
   down: z.number().int(),
   email: z.string(),
@@ -1113,6 +1143,25 @@ export const InboundSchema = z.object({
 });
 export type Inbound = z.infer<typeof InboundSchema>;
 
+export const InboundBadgeClientSchema = z.object({
+  comment: z.string(),
+  email: z.string(),
+});
+export type InboundBadgeClient = z.infer<typeof InboundBadgeClientSchema>;
+
+export const InboundBadgePageSchema = z.object({
+  available: z.boolean(),
+  hasMore: z.boolean(),
+  items: z.array(z.lazy(() => InboundBadgeClientSchema)),
+  observedAt: z.number().int(),
+  page: z.number().int(),
+  pageSize: z.number().int(),
+  revision: z.string(),
+  stale: z.boolean(),
+  total: z.number().int(),
+});
+export type InboundBadgePage = z.infer<typeof InboundBadgePageSchema>;
+
 export const InboundClientIpsSchema = z.object({
   clientEmail: z.string(),
   id: z.number().int(),
@@ -1183,6 +1232,7 @@ export const InboundOptionSchema = z.object({
   ssMethod: z.string(),
   tag: z.string(),
   tlsFlowCapable: z.boolean(),
+  tlsServerName: z.string().optional(),
   tuicServer: z.lazy(() => TuicServerSettingsSchema).nullable().optional(),
   wgClientAllowedIPs: z.string().optional(),
   wgDns: z.string().optional(),
@@ -1190,6 +1240,63 @@ export const InboundOptionSchema = z.object({
   wgPublicKey: z.string().optional(),
 });
 export type InboundOption = z.infer<typeof InboundOptionSchema>;
+
+export const InboundSummaryCountsSchema = z.object({
+  active: z.number().int(),
+  depleted: z.number().int(),
+  disabled: z.number().int(),
+  expiring: z.number().int(),
+  total: z.number().int(),
+});
+export type InboundSummaryCounts = z.infer<typeof InboundSummaryCountsSchema>;
+
+export const InboundSummaryFallbackSchema = z.object({
+  masterId: z.number().int(),
+  path: z.string(),
+});
+export type InboundSummaryFallback = z.infer<typeof InboundSummaryFallbackSchema>;
+
+export const InboundSummaryRowSchema = z.object({
+  counts: z.lazy(() => InboundSummaryCountsSchema),
+  down: z.number().int(),
+  enable: z.boolean(),
+  excludeFromSub: z.boolean(),
+  expiryTime: z.number().int(),
+  fallbackParent: z.lazy(() => InboundSummaryFallbackSchema).nullable().optional(),
+  id: z.number().int(),
+  lastTrafficResetTime: z.number().int(),
+  listen: z.string(),
+  network: z.string(),
+  nextRefreshAt: z.number().int().optional(),
+  nodeId: z.number().int().nullable().optional(),
+  observedAt: z.number().int().optional(),
+  online: z.number().int().nullable().optional(),
+  onlineAttribution: z.string(),
+  originNodeGuid: z.string(),
+  port: z.number().int(),
+  protocol: z.string(),
+  remark: z.string(),
+  security: z.string(),
+  shareAddr: z.string(),
+  shareAddrStrategy: z.string(),
+  subSortIndex: z.number().int(),
+  tag: z.string(),
+  total: z.number().int(),
+  trafficReset: z.string(),
+  trafficResetDay: z.number().int(),
+  udpSupported: z.boolean(),
+  up: z.number().int(),
+});
+export type InboundSummaryRow = z.infer<typeof InboundSummaryRowSchema>;
+
+export const InboundTagChangeCheckSchema = z.object({
+  loopbackRefs: z.number().int(),
+  reason: z.string(),
+  routingRefs: z.number().int(),
+  unchanged: z.boolean(),
+  valid: z.boolean(),
+});
+export type InboundTagChangeCheck = z.infer<typeof InboundTagChangeCheckSchema>;
 
 export const InboundTrafficSummarySchema = z.object({
   down: z.number().int(),
@@ -1222,6 +1329,48 @@ export const MLKEM768ResponseSchema = z.object({
   seed: z.string(),
 });
 export type MLKEM768Response = z.infer<typeof MLKEM768ResponseSchema>;
+
+export const MasterRoutingSchema = z.object({
+  hash: z.string(),
+  masterGuid: z.string(),
+  rules: z.string(),
+  updatedAt: z.number().int(),
+});
+export type MasterRouting = z.infer<typeof MasterRoutingSchema>;
+
+export const MasterRoutingAckSchema = z.object({
+  hash: z.string(),
+});
+export type MasterRoutingAck = z.infer<typeof MasterRoutingAckSchema>;
+
+export const MixedProxyAccountSchema = z.object({
+  number: z.number().int(),
+  pass: z.string(),
+  user: z.string(),
+});
+export type MixedProxyAccount = z.infer<typeof MixedProxyAccountSchema>;
+
+export const MixedProxyEndpointSchema = z.object({
+  address: z.string(),
+  links: z.array(z.lazy(() => MixedProxyLinkSchema)),
+});
+export type MixedProxyEndpoint = z.infer<typeof MixedProxyEndpointSchema>;
+
+export const MixedProxyLinkSchema = z.object({
+  account: z.number().int(),
+  http: z.string(),
+  plain: z.string(),
+  socks5: z.string(),
+  socks5h: z.string(),
+  telegram: z.string(),
+});
+export type MixedProxyLink = z.infer<typeof MixedProxyLinkSchema>;
+
+export const MixedProxyLinksSchema = z.object({
+  accounts: z.array(z.lazy(() => MixedProxyAccountSchema)),
+  endpoints: z.array(z.lazy(() => MixedProxyEndpointSchema)),
+});
+export type MixedProxyLinks = z.infer<typeof MixedProxyLinksSchema>;
 
 export const MsgSchema = z.object({
   msg: z.string(),
@@ -1289,7 +1438,10 @@ export const NodeSchema = z.object({
   pinnedCertSha256: z.string(),
   port: z.number().int().min(1).max(65535),
   remark: z.string(),
+  routingError: z.string(),
+  routingHash: z.string(),
   scheme: z.enum(['http', 'https']),
+  sharedRouting: z.boolean(),
   status: z.string(),
   telemetry: z.lazy(() => NodeTelemetrySchema).nullable().optional(),
   tlsVerifyMode: z.enum(['verify', 'skip', 'pin', 'mtls']),
@@ -1391,9 +1543,16 @@ export const NodeSnapshotAttachmentSchema = z.object({
 });
 export type NodeSnapshotAttachment = z.infer<typeof NodeSnapshotAttachmentSchema>;
 
+export const NodeSnapshotInboundRefSchema = z.object({
+  id: z.number().int(),
+  token: z.string(),
+});
+export type NodeSnapshotInboundRef = z.infer<typeof NodeSnapshotInboundRefSchema>;
+
 export const NodeSnapshotStructureSchema = z.object({
   attachments: z.array(z.lazy(() => NodeSnapshotAttachmentSchema)),
-  inbounds: z.array(z.lazy(() => InboundSchema).nullable()),
+  inboundRefs: z.array(z.lazy(() => NodeSnapshotInboundRefSchema)).optional(),
+  inbounds: z.array(z.lazy(() => InboundSchema)).nullable(),
 });
 export type NodeSnapshotStructure = z.infer<typeof NodeSnapshotStructureSchema>;
 
@@ -1427,6 +1586,7 @@ export const NodeTrafficSnapshotV1Schema = z.object({
   onlineTree: z.record(z.string(), z.array(z.string())),
   revision: z.string(),
   structure: z.lazy(() => NodeSnapshotStructureSchema).nullable().optional(),
+  structureRevision: z.string().optional(),
   version: z.number().int(),
 });
 export type NodeTrafficSnapshotV1 = z.infer<typeof NodeTrafficSnapshotV1Schema>;
@@ -1467,7 +1627,10 @@ export const NodeViewSchema = z.object({
   pinnedCertSha256: z.string(),
   port: z.number().int(),
   remark: z.string(),
+  routingError: z.string(),
+  routingHash: z.string(),
   scheme: z.string(),
+  sharedRouting: z.boolean(),
   status: z.string(),
   telemetry: z.lazy(() => NodeTelemetrySchema).nullable().optional(),
   tlsVerifyMode: z.string(),
@@ -1480,6 +1643,23 @@ export const NodeViewSchema = z.object({
   xrayVersion: z.string(),
 });
 export type NodeView = z.infer<typeof NodeViewSchema>;
+
+export const OpenVPNFindingSchema = z.object({
+  capability: z.string(),
+  code: z.string().optional(),
+  directive: z.string().optional(),
+  line: z.number().int(),
+});
+export type OpenVPNFinding = z.infer<typeof OpenVPNFindingSchema>;
+
+export const OpenVPNPreflightReportSchema = z.object({
+  entries: z.array(z.lazy(() => OpenVPNFindingSchema)),
+  inspected: z.boolean(),
+  terminal: z.lazy(() => OpenVPNFindingSchema).nullable().optional(),
+  truncated: z.boolean(),
+  validated: z.boolean(),
+});
+export type OpenVPNPreflightReport = z.infer<typeof OpenVPNPreflightReportSchema>;
 
 export const OutboundTrafficsSchema = z.object({
   down: z.number().int(),
@@ -1656,6 +1836,13 @@ export const SettingSchema = z.object({
 });
 export type Setting = z.infer<typeof SettingSchema>;
 
+export const SharedRoutingSchema = z.object({
+  hash: z.string(),
+  nodeIds: z.array(z.number().int()),
+  rules: z.unknown(),
+});
+export type SharedRouting = z.infer<typeof SharedRoutingSchema>;
+
 export const StatusSchema = z.object({
   amneziawg: z.unknown(),
   appStats: z.unknown(),
@@ -1691,12 +1878,20 @@ export const SubBalancerSchema = z.object({
   id: z.number().int(),
   inboundIds: z.array(z.number().int()),
   memberWeights: z.record(z.number().int(), z.number()).optional(),
+  observatory: z.lazy(() => SubBalancerObservatorySchema).nullable().optional(),
   remark: z.string().max(256),
   sortOrder: z.number().int().min(1),
   strategy: z.enum(['leastLoad', 'leastPing', 'random', 'roundRobin']),
   updatedAt: z.number().int(),
 });
 export type SubBalancer = z.infer<typeof SubBalancerSchema>;
+
+export const SubBalancerObservatorySchema = z.object({
+  destination: z.string().optional(),
+  interval: z.string().optional(),
+  sampling: z.number().int().min(1).max(1000).optional(),
+});
+export type SubBalancerObservatory = z.infer<typeof SubBalancerObservatorySchema>;
 
 export const SubBalancerProblemSchema = z.object({
   code: z.string(),
@@ -1711,6 +1906,7 @@ export const SubBalancerWithProblemsSchema = z.object({
   id: z.number().int(),
   inboundIds: z.array(z.number().int()),
   memberWeights: z.record(z.number().int(), z.number()).optional(),
+  observatory: z.lazy(() => SubBalancerObservatorySchema).nullable().optional(),
   problems: z.array(z.lazy(() => SubBalancerProblemSchema)),
   remark: z.string().max(256),
   sortOrder: z.number().int().min(1),

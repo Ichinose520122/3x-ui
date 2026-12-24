@@ -140,6 +140,7 @@ type Server struct {
 	cron                 *cron.Cron
 	cronGuard            *cronClockGuard
 	nodeTrafficJob       *job.NodeTrafficSyncJob
+	nodeHeartbeatJob     *job.NodeHeartbeatJob
 	discordNotifyEntryID cron.EntryID
 	hysteriaHopJob       *job.HysteriaHopJob
 	wechatNotifyEntryID  cron.EntryID
@@ -179,6 +180,19 @@ func gateDatabaseJob(next cron.Job) cron.Job {
 	})
 }
 
+const maxRequestBodyBytes = 10 << 20 // 10 MiB
+
+// panelMaxBodyBytesMiddleware exempts streaming DB restores and 16 MiB
+// inbound-move staging routes from the 10 MiB global body cap.
+func panelMaxBodyBytesMiddleware() gin.HandlerFunc {
+	return middleware.MaxBodyBytes(
+		maxRequestBodyBytes,
+		"/panel/api/server/importDB",
+		runtime.InboundMovePeerPath+"/apply",
+		runtime.InboundMovePeerPath+"/preflight",
+	)
+}
+
 func (s *Server) initRouter() (*gin.Engine, error) {
 	if config.IsDebug() {
 		gin.SetMode(gin.DebugMode)
@@ -200,8 +214,7 @@ func (s *Server) initRouter() (*gin.Engine, error) {
 	// carry no body and are left untouched. Database restore legitimately accepts
 	// large backups and streams them to disk, so only its exact route suffix is
 	// exempt. Follow-up: make the limit a setting.
-	const maxRequestBodyBytes = 10 << 20 // 10 MiB
-	engine.Use(middleware.MaxBodyBytes(maxRequestBodyBytes, "/panel/api/server/importDB"))
+	engine.Use(panelMaxBodyBytesMiddleware())
 
 	webDomain, err := s.settingService.GetWebDomain()
 	if err != nil {
@@ -209,7 +222,11 @@ func (s *Server) initRouter() (*gin.Engine, error) {
 	}
 
 	if webDomain != "" {
-		engine.Use(middleware.DomainValidatorMiddleware(webDomain))
+		trustedProxyCIDRs := service.DefaultTrustedProxyCIDRs
+		if value, err := s.settingService.GetTrustedProxyCIDRs(); err == nil && strings.TrimSpace(value) != "" {
+			trustedProxyCIDRs = value
+		}
+		engine.Use(middleware.DomainValidatorMiddleware(webDomain, trustedProxyCIDRs))
 	}
 
 	secret, err := s.settingService.GetSecret()
@@ -358,10 +375,7 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 		s.xrayService.ApplyPendingRestart()
 	})
 
-	go func() {
-		time.Sleep(time.Second * 5)
-		_, _ = s.cron.AddJob(cadenceXrayTraffic, xrayTrafficJob)
-	}()
+	s.startXrayTraffic(xrayTrafficJob)
 
 	// Reconcile mtproto (mtg) sidecars and scrape their traffic
 	mtJob := job.NewMtprotoJob()
@@ -385,11 +399,14 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 	// check client ips from log file every 10 sec
 	_, _ = s.cron.AddJob(cadenceClientIPScan, job.NewCheckClientIpJob())
 
-	nodeHeartbeat := job.NewNodeHeartbeatJob()
-	_, _ = s.cron.AddJob(cadenceNodeHeartbeat, nodeHeartbeat)
+	s.nodeHeartbeatJob = job.NewNodeHeartbeatJob()
+	_, _ = s.cron.AddJob(cadenceNodeHeartbeat, s.nodeHeartbeatJob)
 
 	s.nodeTrafficJob = job.NewNodeTrafficSyncJob()
 	_, _ = s.cron.AddJob(cadenceNodeTraffic, s.nodeTrafficJob)
+
+	// The cadence is the job's own period: its window counts checks, not seconds.
+	_, _ = s.cron.AddJob("@every "+job.ClientTrafficAlertPeriod.String(), job.NewClientTrafficAlertJob())
 	var moveRunning atomic.Bool
 	_, _ = s.cron.AddFunc("@every 2s", func() {
 		if !moveRunning.CompareAndSwap(false, true) {
@@ -467,6 +484,11 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 			job.NewMemoryReleaseJob().Run()
 		}()
 	}
+}
+
+// startXrayTraffic registers periodic traffic polling immediately without the legacy 5s sleep.
+func (s *Server) startXrayTraffic(trafficJob cron.Job) {
+	_, _ = s.cron.AddJob(cadenceXrayTraffic, trafficJob)
 }
 
 // cpuAlarmWanted reports whether any notifier is configured to receive cpu.high
@@ -696,6 +718,7 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 
 	// Create event bus before startTask so jobs can use it
 	s.bus = eventbus.New(eventbus.DefaultBufferSize)
+	service.SetServerContext(s.ctx)
 	service.SetEventBus(s.bus)
 	job.EventBus = s.bus
 	tgbot.EventBus = s.bus
@@ -846,9 +869,12 @@ func (s *Server) stop(ctx context.Context, stopXray bool, stopTgBot bool) error 
 		err1 = runPanelStopPhase("http drain", func() error {
 			return s.httpServer.Shutdown(ctx)
 		})
+		service.ClearServerContext(s.ctx)
 		if err1 != nil && !stopXray {
 			return fmt.Errorf("drain old panel HTTP requests: %w", err1)
 		}
+	} else {
+		service.ClearServerContext(s.ctx)
 	}
 	if s.cronGuard != nil {
 		_ = runPanelStopPhase("cron drain", func() error {
@@ -858,6 +884,12 @@ func (s *Server) stop(ctx context.Context, stopXray bool, stopTgBot bool) error 
 	} else if s.cron != nil {
 		_ = runPanelStopPhase("cron drain", func() error {
 			<-s.cron.Stop().Done()
+			return nil
+		})
+	}
+	if s.nodeHeartbeatJob != nil {
+		_ = runPanelStopPhase("node heartbeat drain", func() error {
+			s.nodeHeartbeatJob.Close()
 			return nil
 		})
 	}
