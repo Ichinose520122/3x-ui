@@ -1,9 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import type { ColumnsType } from 'antd/es/table';
 
 const COLUMN_WIDTHS_KEY = 'clientsColumnWidths';
 
 // Upper bound prevents corrupt or extreme stored values from breaking table layout.
 export const MAX_COLUMN_WIDTH = 800;
+export const SELECTION_COLUMN_WIDTH = 32;
 
 export const CLIENT_COLUMN_SIZING = {
   actionsEnable: { defaultWidth: 148, minWidth: 120 },
@@ -21,6 +23,27 @@ export type CustomColumnWidths = Partial<Record<ClientColumnKey, number>>;
 
 function isClientColumnKey(key: string): key is ClientColumnKey {
   return Object.prototype.hasOwnProperty.call(CLIENT_COLUMN_SIZING, key);
+}
+
+export function clientTableWidth<T>(columns: ColumnsType<T>) {
+  let fixedWidth = SELECTION_COLUMN_WIDTH;
+  let defaultFixedWidth = SELECTION_COLUMN_WIDTH;
+  let fluidClient = false;
+  for (const { key, width, hidden } of columns) {
+    if (hidden || typeof key !== 'string' || !isClientColumnKey(key)) continue;
+    if (key === 'email' && width === undefined) {
+      fluidClient = true;
+      continue;
+    }
+    const { defaultWidth } = CLIENT_COLUMN_SIZING[key];
+    fixedWidth += typeof width === 'number' ? width : defaultWidth;
+    defaultFixedWidth += defaultWidth;
+  }
+  if (!fluidClient) return fixedWidth;
+
+  // Base the fluid Client column on defaults so it never absorbs another column's drag.
+  const clientWidth = `clamp(${CLIENT_COLUMN_SIZING.email.minWidth}px, 100% - ${defaultFixedWidth}px, ${MAX_COLUMN_WIDTH}px)`;
+  return `calc(${fixedWidth}px + ${clientWidth})`;
 }
 
 function clampWidth(key: ClientColumnKey, width: number): number {

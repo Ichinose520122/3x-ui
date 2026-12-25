@@ -93,7 +93,12 @@ import { isRowInfoClick } from './rowClick';
 import ClientColumnPicker from './ClientColumnPicker';
 import { clientColumnOptions, hideClientColumns, useHiddenClientColumns } from './columnVisibility';
 import ResizableHeaderCell from './ResizableHeaderCell';
-import { CLIENT_COLUMN_SIZING, useClientColumnWidths } from './useColumnWidths';
+import {
+  CLIENT_COLUMN_SIZING,
+  SELECTION_COLUMN_WIDTH,
+  clientTableWidth,
+  useClientColumnWidths,
+} from './useColumnWidths';
 import type { ClientColumnKey } from './useColumnWidths';
 import { emptyFilters, activeFilterCount } from './filters';
 import { useClientSelection } from './useClientSelection';
@@ -1435,20 +1440,7 @@ export default function ClientsPage() {
     [baseColumns, hiddenColumns],
   );
 
-  // Explicit numeric scroll.x prevents AntD from emitting width:auto (which
-  // disables CSS table-layout:fixed and inflates every column proportionally).
-  const tableScrollX = useMemo(() => {
-    let totalWidth = 32;
-    for (const col of columns) {
-      if (col.hidden) continue;
-      if (typeof col.width === 'number') {
-        totalWidth += col.width;
-      } else if (col.key === 'email') {
-        totalWidth += CLIENT_COLUMN_SIZING.email.minWidth;
-      }
-    }
-    return totalWidth;
-  }, [columns]);
+  const tableScrollX = useMemo(() => clientTableWidth(columns), [columns]);
 
   const rowClassName = useCallback(
     (record: ClientRecord) => {
@@ -1480,6 +1472,7 @@ export default function ClientsPage() {
   };
 
   const rowSelection = {
+    columnWidth: SELECTION_COLUMN_WIDTH,
     selectedRowKeys,
     preserveSelectedRowKeys: true,
     onChange: (keys: React.Key[]) => setSelectedRowKeys(keys as string[]),
@@ -1932,6 +1925,7 @@ export default function ClientsPage() {
 
                       {!isMobile ? (
                         <Table<ClientRecord>
+                          className="clients-table"
                           columns={columns}
                           components={tableComponents}
                           dataSource={sortedClients}

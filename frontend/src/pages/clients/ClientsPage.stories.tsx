@@ -458,7 +458,8 @@ export const DesktopColumnResizeAndReflow: Story = {
     );
     const emailTh = canvasElement.querySelector<HTMLElement>('thead th[data-col-key="email"]');
     expect(inboundsTh && emailTh).toBeTruthy();
-    const initialInbounds = inboundsTh!.getBoundingClientRect().width;
+    const initialInbounds = inboundsTh!.getBoundingClientRect();
+    const initialEmail = emailTh!.getBoundingClientRect();
     const handle = inboundsTh!.querySelector<HTMLElement>('.col-resize-handle')!;
     const handleRect = handle.getBoundingClientRect();
 
@@ -477,12 +478,26 @@ export const DesktopColumnResizeAndReflow: Story = {
         clientX: handleRect.left + 84,
       }),
     );
+    await waitFor(() => {
+      const resized = inboundsTh!.getBoundingClientRect();
+      expect(resized.width - initialInbounds.width).toBeCloseTo(80, 0);
+      expect(resized.right - initialInbounds.right).toBeCloseTo(80, 0);
+      expect(emailTh!.getBoundingClientRect().width).toBeCloseTo(initialEmail.width, 0);
+    });
     window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
+    expect(JSON.parse(localStorage.getItem('clientsColumnWidths') || '{}')).toEqual({
+      inboundIds: initialInbounds.width + 80,
+    });
 
+    const emailHandle = emailTh!.querySelector<HTMLElement>('.col-resize-handle')!;
+    fireEvent.pointerDown(emailHandle, { button: 0, pointerId: 2, clientX: initialEmail.right });
+    fireEvent.pointerMove(window, { pointerId: 2, clientX: initialEmail.right - 120 });
+    fireEvent.pointerUp(window, { pointerId: 2 });
     await waitFor(() => {
       const saved = JSON.parse(localStorage.getItem('clientsColumnWidths') || '{}');
-      expect(Object.keys(saved)).toEqual(['inboundIds']);
-      expect(inboundsTh!.getBoundingClientRect().width).toBeGreaterThan(initialInbounds + 50);
+      expect(saved.email).toBe(Math.round(initialEmail.width - 120));
+      expect(emailTh!.getBoundingClientRect().width).toBeCloseTo(saved.email, 0);
+      expect(inboundsTh!.getBoundingClientRect().width).toBeCloseTo(saved.inboundIds, 0);
     });
 
     // Narrowing to 1024px scrolls locally inside the table without overflowing the document.
@@ -499,6 +514,8 @@ export const DesktopColumnResizeAndReflow: Story = {
     await userEvent.click(resetItem);
     await waitFor(() => {
       expect(localStorage.getItem('clientsColumnWidths')).toBeNull();
+      expect(emailTh!.getBoundingClientRect().width).toBeCloseTo(initialEmail.width, 0);
+      expect(inboundsTh!.getBoundingClientRect().width).toBeCloseTo(initialInbounds.width, 0);
     });
   },
 };
