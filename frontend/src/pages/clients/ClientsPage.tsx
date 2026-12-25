@@ -88,18 +88,15 @@ const BulkAttachInboundsModal = lazy(() => import('./BulkAttachInboundsModal'));
 const BulkDetachInboundsModal = lazy(() => import('./BulkDetachInboundsModal'));
 const TextModal = lazy(() => import('@/components/feedback/TextModal'));
 const PromptModal = lazy(() => import('@/components/feedback/PromptModal'));
-import { ClientInboundChips, ClientRowActions, ClientStatusSpeedCell } from './RowCells';
+import { ClientInboundChips, ClientRowActions } from './RowCells';
 import { isRowInfoClick } from './rowClick';
 import ClientColumnPicker from './ClientColumnPicker';
 import { clientColumnOptions, hideClientColumns, useHiddenClientColumns } from './columnVisibility';
-import ResizableHeaderCell from './ResizableHeaderCell';
 import {
-  CLIENT_COLUMN_SIZING,
-  SELECTION_COLUMN_WIDTH,
-  clientTableWidth,
-  useClientColumnWidths,
-} from './useColumnWidths';
-import type { ClientColumnKey } from './useColumnWidths';
+  SPEED_COLUMN_WIDTH,
+  SPEED_TAG_CLASS_NAME,
+  SPEED_TAG_STYLE,
+} from '@/components/utility/speedTagStyle';
 import { emptyFilters, activeFilterCount } from './filters';
 import { useClientSelection } from './useClientSelection';
 import type { ClientFilters } from './filters';
@@ -1173,65 +1170,17 @@ export default function ClientsPage() {
   };
 
   const [hiddenColumns, setHiddenColumns] = useHiddenClientColumns();
-  const actionsHidden = hiddenColumns.includes('actionsEnable');
+  const actionsHidden = hiddenColumns.includes('actions');
 
-  const {
-    hasCustomWidths,
-    widthFor,
-    previewColumnWidth,
-    commitColumnWidth,
-    discardColumnPreview,
-    resetColumnWidth,
-    resetAllWidths,
-  } = useClientColumnWidths();
-
-  const headerCellFor = useCallback(
-    (key: ClientColumnKey, columnLabel: string) => () =>
-      ({
-        columnKey: key,
-        resizeLabel: t('pages.clients.resizeColumn', { column: columnLabel }),
-        minWidth: CLIENT_COLUMN_SIZING[key].minWidth,
-        onResize: (width: number) => previewColumnWidth(key, width),
-        onResizeEnd: (width: number) => commitColumnWidth(key, width),
-        onResizeCancel: discardColumnPreview,
-        onResetWidth: () => resetColumnWidth(key),
-      }) as React.HTMLAttributes<HTMLElement>,
-    [t, previewColumnWidth, commitColumnWidth, discardColumnPreview, resetColumnWidth],
-  );
-
-  const tableComponents = useMemo(() => ({ header: { cell: ResizableHeaderCell } }), []);
-
-  const onToggleEnableByEmail = useCallback(
-    (email: string, next: boolean) => {
-      const row = rowsByEmail.current.get(email);
-      if (row) void onToggleEnable(row, next);
-    },
-    [onToggleEnable],
-  );
-
-  const baseColumns = useMemo<ColumnsType<ClientRecord>>(() => {
-    const actionsLabel = t('pages.clients.actionsAndEnabled');
-    const clientLabel = t('pages.clients.client');
-    const groupLabel = t('pages.clients.group');
-    const inboundsLabel = t('pages.clients.attachedInbounds');
-    const expiresLabel = t('pages.clients.expires');
-    const statusSpeedLabel = t('pages.clients.statusAndSpeed');
-    const trafficLabel = t('pages.clients.traffic');
-    const remainingLabelText = t('pages.clients.remaining');
-
-    return [
+  const baseColumns = useMemo<ColumnsType<ClientRecord>>(
+    () => [
       {
-        title: actionsLabel,
-        key: 'actionsEnable',
-        width: widthFor('actionsEnable'),
-        onHeaderCell: headerCellFor('actionsEnable', actionsLabel),
-        className: 'client-actions-cell',
+        title: t('pages.clients.actions'),
+        key: 'actions',
+        width: 152,
         render: (_v, record) => (
           <ClientRowActions
             email={record.email}
-            enabled={!!record.enable}
-            toggling={togglingEmail === record.email}
-            onToggleEnable={onToggleEnableByEmail}
             onShowQr={onShowQr}
             onShowInfo={onShowInfo}
             onResetTraffic={onResetTraffic}
@@ -1242,10 +1191,55 @@ export default function ClientsPage() {
         ),
       },
       {
-        title: clientLabel,
+        title: <span className="client-compact-heading">{t('pages.clients.enabled')}</span>,
+        key: 'enable',
+        width: 68,
+        render: (_v, record) => (
+          <Switch
+            checked={!!record.enable}
+            size="small"
+            loading={togglingEmail === record.email}
+            aria-label={t('pages.clients.enabled')}
+            onChange={(next) => onToggleEnable(record, next)}
+          />
+        ),
+      },
+      {
+        title: <span className="client-compact-heading">{t('pages.clients.online')}</span>,
+        key: 'online',
+        width: 80,
+        className: 'client-compact-col',
+        render: (_v, record) => {
+          const bucket = clientBucket(record);
+          const lastOnline = record.traffic?.lastOnline ?? 0;
+          const lastSubFetch = record.traffic?.lastSubFetch ?? 0;
+          const lastOnlineTitle = `${t('lastOnline')}: ${lastOnline > 0 ? IntlUtil.formatDate(lastOnline, datepicker) : '-'}\n${t('lastSubFetch')}: ${lastSubFetch > 0 ? IntlUtil.formatDate(lastSubFetch, datepicker) : '-'}`;
+          if (bucket === 'depleted')
+            return (
+              <Tooltip title={lastOnlineTitle}>
+                <Tag color="red">{t('depleted')}</Tag>
+              </Tooltip>
+            );
+          if (record.enable && isOnline(record.email))
+            return (
+              <Tag color="green" className="dot-tag">
+                <span className="online-dot" />
+                {t('pages.clients.online')}
+              </Tag>
+            );
+          if (!record.enable) return <Tag>{t('disabled')}</Tag>;
+          if (bucket === 'expiring') return <Tag color="orange">{t('depletingSoon')}</Tag>;
+          return (
+            <Tooltip title={lastOnlineTitle}>
+              <Tag>{t('pages.clients.offline')}</Tag>
+            </Tooltip>
+          );
+        },
+      },
+      {
+        title: t('pages.clients.client'),
         key: 'email',
-        width: widthFor('email'),
-        onHeaderCell: headerCellFor('email', clientLabel),
+        width: 180,
         render: (_v, record) => (
           <div className="email-cell">
             <span className="email-line">
@@ -1274,10 +1268,9 @@ export default function ClientsPage() {
         ),
       },
       {
-        title: groupLabel,
+        title: t('pages.clients.group'),
         key: 'group',
-        width: widthFor('group'),
-        onHeaderCell: headerCellFor('group', groupLabel),
+        width: 90,
         hidden: allGroups.length === 0,
         render: (_v, record) => {
           if (!record.group) return <Typography.Text type="secondary">—</Typography.Text>;
@@ -1289,8 +1282,15 @@ export default function ClientsPage() {
             <Tag
               color="geekblue"
               title={record.group}
-              className="client-group-tag"
-              style={{ opacity: isActive ? 0.6 : 1 }}
+              style={{
+                margin: 0,
+                cursor: 'pointer',
+                opacity: isActive ? 0.6 : 1,
+                maxWidth: 74,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                verticalAlign: 'bottom',
+              }}
               role="button"
               tabIndex={0}
               onClick={(e) => {
@@ -1305,11 +1305,9 @@ export default function ClientsPage() {
         },
       },
       {
-        title: inboundsLabel,
+        title: t('pages.clients.attachedInbounds'),
         key: 'inboundIds',
-        width: widthFor('inboundIds'),
-        onHeaderCell: headerCellFor('inboundIds', inboundsLabel),
-        className: 'client-inbounds-col',
+        width: 140,
         render: (_v, record) => {
           return (
             <ClientInboundChips
@@ -1322,71 +1320,9 @@ export default function ClientsPage() {
         },
       },
       {
-        title: expiresLabel,
-        key: 'expiryTime',
-        width: widthFor('expiryTime'),
-        onHeaderCell: headerCellFor('expiryTime', expiresLabel),
-        className: 'client-nowrap-col',
-        render: (_v, record) => (
-          <Tooltip title={expiryLabel(record)}>
-            <Tag color={expiryColor(record)} className="client-inline-tag">
-              {record.expiryTime ? expiryRelative(record) : '∞'}
-            </Tag>
-          </Tooltip>
-        ),
-      },
-      {
-        title: statusSpeedLabel,
-        key: 'statusSpeed',
-        width: widthFor('statusSpeed'),
-        onHeaderCell: headerCellFor('statusSpeed', statusSpeedLabel),
-        className: 'client-status-speed-col',
-        render: (_v, record) => {
-          const bucket = clientBucket(record);
-          const lastOnline = record.traffic?.lastOnline ?? 0;
-          const lastSubFetch = record.traffic?.lastSubFetch ?? 0;
-          const lastOnlineTitle = `${t('lastOnline')}: ${lastOnline > 0 ? IntlUtil.formatDate(lastOnline, datepicker) : '-'}\n${t('lastSubFetch')}: ${lastSubFetch > 0 ? IntlUtil.formatDate(lastSubFetch, datepicker) : '-'}`;
-          let statusBadge: ReactNode;
-          if (bucket === 'depleted') {
-            statusBadge = (
-              <Tooltip title={lastOnlineTitle}>
-                <Tag color="red" className="client-inline-tag">
-                  {t('depleted')}
-                </Tag>
-              </Tooltip>
-            );
-          } else if (record.enable && isOnline(record.email)) {
-            statusBadge = (
-              <Tag color="green" className="dot-tag client-inline-tag">
-                <span className="online-dot" />
-                {t('pages.clients.online')}
-              </Tag>
-            );
-          } else if (!record.enable) {
-            statusBadge = <Tag className="client-inline-tag">{t('disabled')}</Tag>;
-          } else if (bucket === 'expiring') {
-            statusBadge = (
-              <Tag color="orange" className="client-inline-tag">
-                {t('depletingSoon')}
-              </Tag>
-            );
-          } else {
-            statusBadge = (
-              <Tooltip title={lastOnlineTitle}>
-                <Tag className="client-inline-tag">{t('pages.clients.offline')}</Tag>
-              </Tooltip>
-            );
-          }
-          return (
-            <ClientStatusSpeedCell statusBadge={statusBadge} speed={clientSpeed[record.email]} />
-          );
-        },
-      },
-      {
-        title: trafficLabel,
+        title: t('pages.clients.traffic'),
         key: 'traffic',
-        width: widthFor('traffic'),
-        onHeaderCell: headerCellFor('traffic', trafficLabel),
+        width: 244,
         render: (_v, record) => (
           <ClientTrafficCell
             up={record.traffic?.up}
@@ -1398,49 +1334,70 @@ export default function ClientsPage() {
         ),
       },
       {
-        title: remainingLabelText,
+        title: t('pages.clients.speed'),
+        key: 'speed',
+        width: SPEED_COLUMN_WIDTH,
+        align: 'center',
+        render: (_v, record) => {
+          const speed = clientSpeed[record.email];
+          if (!isActiveSpeed(speed)) {
+            return (
+              <Tag color="default" className={SPEED_TAG_CLASS_NAME} style={SPEED_TAG_STYLE}>
+                —
+              </Tag>
+            );
+          }
+          return <ClientSpeedTag speed={speed} tableCell />;
+        },
+      },
+      {
+        title: t('pages.clients.remaining'),
         key: 'remaining',
-        width: widthFor('remaining'),
-        onHeaderCell: headerCellFor('remaining', remainingLabelText),
-        className: 'client-nowrap-col',
+        width: 90,
+        render: (_v, record) => <Tag color={remainingColor(record)}>{remainingLabel(record)}</Tag>,
+      },
+      {
+        title: <span className="client-compact-heading">{t('pages.clients.duration')}</span>,
+        key: 'expiryTime',
+        width: 94,
+        className: 'client-compact-col',
         render: (_v, record) => (
-          <Tag color={remainingColor(record)} className="client-inline-tag">
-            {remainingLabel(record)}
-          </Tag>
+          <Tooltip title={expiryLabel(record)}>
+            <Tag color={expiryColor(record)}>
+              {record.expiryTime ? expiryRelative(record) : '∞'}
+            </Tag>
+          </Tooltip>
         ),
       },
-    ];
-  }, [
-    t,
-    togglingEmail,
-    onToggleEnableByEmail,
-    onShowQr,
-    onShowInfo,
-    onResetTraffic,
-    onEdit,
-    onClone,
-    onDelete,
-    clientBucket,
-    isOnline,
-    inboundsById,
-    filters,
-    allGroups,
-    datepicker,
-    expiryLabel,
-    trafficDiff,
-    clientSpeed,
-    actionsHidden,
-    widthFor,
-    headerCellFor,
-  ]);
+    ],
+    [
+      t,
+      togglingEmail,
+      onToggleEnable,
+      onShowQr,
+      onShowInfo,
+      onResetTraffic,
+      onEdit,
+      onClone,
+      onDelete,
+      clientBucket,
+      isOnline,
+      inboundsById,
+      filters,
+      allGroups,
+      datepicker,
+      expiryLabel,
+      trafficDiff,
+      clientSpeed,
+      actionsHidden,
+    ],
+  );
 
   const columnOptions = useMemo(() => clientColumnOptions(baseColumns), [baseColumns]);
   const columns = useMemo(
     () => hideClientColumns(baseColumns, hiddenColumns),
     [baseColumns, hiddenColumns],
   );
-
-  const tableScrollX = useMemo(() => clientTableWidth(columns), [columns]);
 
   const rowClassName = useCallback(
     (record: ClientRecord) => {
@@ -1472,7 +1429,6 @@ export default function ClientsPage() {
   };
 
   const rowSelection = {
-    columnWidth: SELECTION_COLUMN_WIDTH,
     selectedRowKeys,
     preserveSelectedRowKeys: true,
     onChange: (keys: React.Key[]) => setSelectedRowKeys(keys as string[]),
@@ -1776,8 +1732,6 @@ export default function ClientsPage() {
                             options={columnOptions}
                             hidden={hiddenColumns}
                             onChange={setHiddenColumns}
-                            hasCustomWidths={hasCustomWidths}
-                            onResetWidths={resetAllWidths}
                           />
                         )}
                         <Select
@@ -1925,9 +1879,7 @@ export default function ClientsPage() {
 
                       {!isMobile ? (
                         <Table<ClientRecord>
-                          className="clients-table"
                           columns={columns}
-                          components={tableComponents}
                           dataSource={sortedClients}
                           loading={transitioning}
                           rowKey="email"
@@ -1936,8 +1888,7 @@ export default function ClientsPage() {
                           onRow={onRow}
                           pagination={tablePagination}
                           size="small"
-                          tableLayout="fixed"
-                          scroll={{ x: tableScrollX }}
+                          scroll={{ x: 'max-content' }}
                           onChange={onTableChange}
                           locale={{
                             emptyText: (

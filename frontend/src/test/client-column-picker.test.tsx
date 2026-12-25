@@ -19,10 +19,12 @@ function ClientsTable({ hasGroups = true }: { hasGroups?: boolean }) {
   const [hidden, setHidden] = useHiddenClientColumns();
   const base = useMemo<ColumnsType<Row>>(
     () => [
-      { title: 'Actions & Enabled', key: 'actionsEnable', render: () => 'act' },
+      { title: 'Actions', key: 'actions', render: () => 'act' },
+      { title: 'Enabled', key: 'enable', render: () => 'on' },
+      { title: 'Online', key: 'online', render: () => 'on' },
       { title: 'Client', key: 'email', dataIndex: 'email' },
       { title: 'Group', key: 'group', hidden: !hasGroups, render: () => 'g' },
-      { title: 'Status & Speed', key: 'statusSpeed', render: () => '—' },
+      { title: 'Speed', key: 'speed', render: () => '—' },
       { title: 'Remaining', key: 'remaining', render: () => '1 GB' },
     ],
     [hasGroups],
@@ -65,29 +67,29 @@ afterEach(() => {
 describe('clients column picker', () => {
   it('keeps a column the admin hid hidden on the next visit', () => {
     const first = render(<ClientsTable />);
-    tick(openPicker(), 'Status & Speed');
-    expect(headers()).toEqual(['Actions & Enabled', 'Client', 'Group', 'Remaining']);
+    tick(openPicker(), 'Speed');
+    expect(headers()).toEqual(['Actions', 'Enabled', 'Online', 'Client', 'Group', 'Remaining']);
     first.unmount();
 
     render(<ClientsTable />);
-    expect(headers()).toEqual(['Actions & Enabled', 'Client', 'Group', 'Remaining']);
+    expect(headers()).toEqual(['Actions', 'Enabled', 'Online', 'Client', 'Group', 'Remaining']);
   });
 
   it('stays open while columns are ticked, so several can be changed in one go', () => {
     render(<ClientsTable />);
     const menu = openPicker();
-    tick(menu, 'Status & Speed');
+    tick(menu, 'Speed');
     tick(menu, 'Remaining');
 
     expect(menu.classList.contains('ant-dropdown-hidden')).toBe(false);
-    expect(headers()).toEqual(['Actions & Enabled', 'Client', 'Group']);
+    expect(headers()).toEqual(['Actions', 'Enabled', 'Online', 'Client', 'Group']);
   });
 
   it('never hides or offers the client column, even from a tampered stored value', () => {
-    localStorage.setItem('clientsHiddenColumns', JSON.stringify(['email', 'statusSpeed', 'gone']));
+    localStorage.setItem('clientsHiddenColumns', JSON.stringify(['email', 'speed', 'gone']));
     render(<ClientsTable />);
 
-    expect(headers()).toEqual(['Actions & Enabled', 'Client', 'Group', 'Remaining']);
+    expect(headers()).toEqual(['Actions', 'Enabled', 'Online', 'Client', 'Group', 'Remaining']);
     expect(within(openPicker()).queryByRole('checkbox', { name: 'Client' })).toBeNull();
   });
 
@@ -95,10 +97,12 @@ describe('clients column picker', () => {
     localStorage.setItem('clientsHiddenColumns', '{not json');
     render(<ClientsTable />);
     expect(headers()).toEqual([
-      'Actions & Enabled',
+      'Actions',
+      'Enabled',
+      'Online',
       'Client',
       'Group',
-      'Status & Speed',
+      'Speed',
       'Remaining',
     ]);
   });
@@ -108,48 +112,43 @@ describe('clients column picker', () => {
     const noGroups = render(<ClientsTable hasGroups={false} />);
     const menu = openPicker();
     expect(within(menu).queryByRole('checkbox', { name: 'Group' })).toBeNull();
-    tick(menu, 'Status & Speed');
+    tick(menu, 'Speed');
     noGroups.unmount();
 
     render(<ClientsTable hasGroups />);
-    expect(headers()).toEqual(['Actions & Enabled', 'Client', 'Remaining']);
+    expect(headers()).toEqual(['Actions', 'Enabled', 'Online', 'Client', 'Remaining']);
   });
 
-  it('migrates legacy online+speed and actions+enable only when both keys were hidden', () => {
-    localStorage.setItem('clientsHiddenColumns', JSON.stringify(['actions']));
-    const onlyActions = render(<ClientsTable />);
-    expect(headers()).toContain('Actions & Enabled');
-    onlyActions.unmount();
-
-    localStorage.setItem('clientsHiddenColumns', JSON.stringify(['enable']));
-    const onlyEnable = render(<ClientsTable />);
-    expect(headers()).toContain('Actions & Enabled');
-    onlyEnable.unmount();
-
-    localStorage.setItem('clientsHiddenColumns', JSON.stringify(['actions', 'enable']));
-    const bothActions = render(<ClientsTable />);
-    expect(headers()).not.toContain('Actions & Enabled');
-    bothActions.unmount();
-
-    localStorage.setItem('clientsHiddenColumns', JSON.stringify(['speed']));
-    const onlySpeed = render(<ClientsTable />);
-    expect(headers()).toContain('Status & Speed');
-    onlySpeed.unmount();
-
-    localStorage.setItem('clientsHiddenColumns', JSON.stringify(['online', 'speed']));
-    const bothOnlineSpeed = render(<ClientsTable />);
-    expect(headers()).not.toContain('Status & Speed');
-    bothOnlineSpeed.unmount();
+  it('keeps each of the four controls independent after splitting the merged columns', () => {
+    localStorage.setItem('clientsHiddenColumns', JSON.stringify(['actionsEnable', 'statusSpeed']));
+    render(<ClientsTable />);
+    expect(headers()).toEqual(['Client', 'Group', 'Remaining']);
+    const menu = openPicker();
+    tick(menu, 'Enabled');
+    tick(menu, 'Speed');
+    expect(headers()).toEqual(['Enabled', 'Client', 'Group', 'Speed', 'Remaining']);
+    tick(menu, 'Actions');
+    tick(menu, 'Online');
+    expect(headers()).toEqual([
+      'Actions',
+      'Enabled',
+      'Online',
+      'Client',
+      'Group',
+      'Speed',
+      'Remaining',
+    ]);
   });
 
-  it('persists explicit actionsEnable hide across reload and tolerates blocked storage', () => {
+  it('persists actions separately from enable and tolerates blocked storage', () => {
     const first = render(<ClientsTable />);
-    tick(openPicker(), 'Actions & Enabled');
-    expect(headers()).not.toContain('Actions & Enabled');
+    tick(openPicker(), 'Actions');
+    expect(headers()).not.toContain('Actions');
     first.unmount();
 
     const second = render(<ClientsTable />);
-    expect(headers()).not.toContain('Actions & Enabled');
+    expect(headers()).not.toContain('Actions');
+    expect(headers()).toContain('Enabled');
     second.unmount();
 
     localStorage.clear();

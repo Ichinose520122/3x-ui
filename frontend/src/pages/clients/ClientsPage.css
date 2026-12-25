@@ -1,28 +1,3 @@
-.clients-page .ant-table-tbody > tr > td.client-actions-cell {
-  padding-inline: 6px;
-}
-
-.client-actions-cell-inner {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.client-actions-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 22px);
-  gap: 1px 2px;
-  align-items: center;
-  justify-items: center;
-}
-
-.client-actions-grid .ant-btn.ant-btn-sm {
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  min-width: 22px;
-}
-
 .clients-page .ant-pagination-options-size-changer,
 .clients-page .ant-pagination-options-size-changer .ant-select-selector {
   min-width: 100px;
@@ -250,12 +225,28 @@
   }
 }
 
-/* The Client column takes the width the other columns leave: its lines claim none
-   of their own (width 0, min-width 100%) and truncate at whatever the cell gets. */
+/* Let the column widths govern long translated labels in the compact table. */
+.clients-page .ant-table .client-compact-heading {
+  display: block;
+  contain: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.clients-page td.client-compact-col {
+  max-width: 0;
+}
+
+.client-compact-col .ant-tag {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin-inline-end: 0;
+}
+
 .email-cell {
   display: flex;
   flex-direction: column;
-  min-width: 140px;
+  min-width: 0;
 }
 
 .email-cell .email {
@@ -263,16 +254,24 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  width: 0;
-  min-width: 100%;
+  max-width: 164px;
+}
+
+.email-cell .sub {
+  font-size: 11px;
+  opacity: 0.55;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 164px;
 }
 
 .email-cell .email-line {
   display: flex;
   align-items: center;
   gap: 2px;
-  width: 0;
-  min-width: 100%;
+  max-width: 164px;
 }
 
 /* Inside the line the email shrinks beside the info button instead of claiming the cell. */
@@ -286,170 +285,6 @@
   flex: none;
   width: 20px;
   height: 20px;
-}
-
-.email-cell .sub {
-  font-size: 11px;
-  opacity: 0.55;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 0;
-  min-width: 100%;
-}
-
-/* Keep status and relative-expiry badges on one line without bleeding across cells. */
-.clients-page .client-inline-tag,
-.clients-page .client-nowrap-col .ant-tag {
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-inline-end: 0;
-}
-
-.clients-page .client-group-tag {
-  display: inline-block;
-  margin: 0;
-  cursor: pointer;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: bottom;
-}
-
-.client-inbound-chips {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  width: 100%;
-}
-
-.client-inbound-chip {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.client-inbound-overflow {
-  flex: 0 0 auto;
-  margin: 0;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.client-status-speed-cell {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.client-status-speed-badge {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  flex-shrink: 1;
-}
-
-.client-speed-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  min-width: 0;
-  flex-shrink: 0;
-  overflow: hidden;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.35;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.client-speed-line {
-  white-space: nowrap;
-}
-
-.client-speed-up {
-  color: var(--ant-color-info-text, var(--ant-color-primary));
-}
-
-.client-speed-down {
-  color: var(--ant-color-success-text, var(--ant-color-success));
-}
-
-.client-speed-idle {
-  color: var(--ant-color-text-quaternary);
-  font-size: 12px;
-  white-space: nowrap;
-  padding-inline-end: 4px;
-}
-
-/* Override rc-table's inline 100% minimum, which redistributes space after a shrink. */
-.clients-table .ant-table-content > table {
-  min-width: 0 !important;
-}
-
-/* Resizable table column headers. */
-.clients-page .ant-table-thead > tr > th.resizable-th {
-  position: relative;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.clients-page .col-resize-handle {
-  position: absolute;
-  inset-inline-end: 0;
-  top: 0;
-  bottom: 0;
-  width: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: col-resize;
-  user-select: none;
-  touch-action: none;
-  z-index: 2;
-}
-
-.clients-page .col-resize-handle::after {
-  content: '';
-  position: absolute;
-  inset-inline-end: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 2px;
-  border-radius: 1px;
-  background: transparent;
-  transition: background-color 120ms ease;
-}
-
-.clients-page .col-resize-handle:hover::after,
-.clients-page .col-resize-handle:focus-visible::after,
-.clients-page th.resizable-th.is-resizing .col-resize-handle::after {
-  background: var(--ant-color-primary);
-}
-
-.clients-page .col-resize-handle:focus-visible {
-  outline: none;
-}
-
-body.is-col-resizing,
-body.is-col-resizing * {
-  cursor: col-resize !important;
-  user-select: none !important;
 }
 
 .client-cards {
