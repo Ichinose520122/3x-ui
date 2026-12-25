@@ -242,7 +242,7 @@ function mockWorstCaseClientsApi(pinned: boolean) {
   const originalWidths = localStorage.getItem('clientsColumnWidths');
   localStorage.removeItem('clientsFilterState');
   localStorage.removeItem('clientsHiddenColumns');
-  localStorage.removeItem('clientsColumnWidths');
+  localStorage.setItem('clientsColumnWidths', JSON.stringify({ email: 780, traffic: 600 }));
   localStorage.setItem('sidebar-pinned', pinned ? 'true' : 'false');
 
   window.fetch = (input, init) => {
@@ -311,30 +311,21 @@ async function assertTableFitsWithoutOverflow(canvasElement: HTMLElement) {
   const actionsCell = firstRow!.querySelector<HTMLElement>('td:nth-child(2)');
   expect(actionsCell).not.toBeNull();
   const actionsCellRect = actionsCell!.getBoundingClientRect();
-  const actionButtons = Array.from(
-    actionsCell!.querySelectorAll<HTMLElement>('.client-actions-grid button'),
-  );
+  const actionButtons = Array.from(actionsCell!.querySelectorAll<HTMLElement>('button'));
   expect(actionButtons).toHaveLength(6);
   for (const btn of actionButtons) {
     const rect = btn.getBoundingClientRect();
     expect(rect.left).toBeGreaterThanOrEqual(actionsCellRect.left - 1);
     expect(rect.right).toBeLessThanOrEqual(actionsCellRect.right + 1);
   }
-  const enableSwitch = actionsCell!.querySelector<HTMLElement>('button[role="switch"]');
-  expect(enableSwitch).not.toBeNull();
-  const switchRect = enableSwitch!.getBoundingClientRect();
-  expect(switchRect.left).toBeGreaterThanOrEqual(actionsCellRect.left - 1);
-  expect(switchRect.right).toBeLessThanOrEqual(actionsCellRect.right + 1);
-
-  for (const cell of Array.from(
-    firstRow!.querySelectorAll<HTMLElement>(
-      'td.client-inbounds-col, td.client-nowrap-col, td.client-status-speed-col',
-    ),
-  )) {
-    const cellRect = cell.getBoundingClientRect();
-    expect(cell.scrollWidth).toBeLessThanOrEqual(cell.clientWidth + 1);
-    expect(cellRect.right).toBeLessThanOrEqual(contentRect.right + 1);
-  }
+  const enableCell = firstRow!.querySelector<HTMLElement>('td:nth-child(3)')!;
+  expect(enableCell.querySelector('button[role="switch"]')).not.toBeNull();
+  expect(tableContent!.querySelector('.col-resize-handle')).toBeNull();
+  expect(headers).toHaveLength(11);
+  const widths = Array.from(tableContent!.querySelectorAll<HTMLTableColElement>('colgroup col'));
+  expect(widths.slice(1).map((col) => parseInt(col.style.width, 10))).toEqual([
+    152, 68, 80, 180, 90, 140, 244, 216, 90, 94,
+  ]);
 
   for (const cell of Array.from(
     tableContent!.querySelectorAll<HTMLElement>('.client-traffic-cell'),
@@ -442,207 +433,6 @@ export const DesktopLayoutFitRTL: Story = {
     const canvas = within(canvasElement);
     await canvas.findByText(WORST_CASE_CLIENTS[0]!.email);
     await assertTableFitsWithoutOverflow(canvasElement);
-  },
-};
-
-export const DesktopColumnResizeAndReflow: Story = {
-  parameters: { a11y: { disable: true } },
-  render: () => <Fixture width={1920} />,
-  beforeEach: () => mockWorstCaseClientsApi(true),
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement);
-    await canvas.findByText(WORST_CASE_CLIENTS[0]!.email);
-
-    const inboundsTh = canvasElement.querySelector<HTMLElement>(
-      'thead th[data-col-key="inboundIds"]',
-    );
-    const emailTh = canvasElement.querySelector<HTMLElement>('thead th[data-col-key="email"]');
-    expect(inboundsTh && emailTh).toBeTruthy();
-    const initialInbounds = inboundsTh!.getBoundingClientRect();
-    const initialEmail = emailTh!.getBoundingClientRect();
-    const handle = inboundsTh!.querySelector<HTMLElement>('.col-resize-handle')!;
-    const handleRect = handle.getBoundingClientRect();
-
-    handle.dispatchEvent(
-      new PointerEvent('pointerdown', {
-        bubbles: true,
-        button: 0,
-        pointerId: 1,
-        clientX: handleRect.left + 4,
-      }),
-    );
-    window.dispatchEvent(
-      new PointerEvent('pointermove', {
-        bubbles: true,
-        pointerId: 1,
-        clientX: handleRect.left + 84,
-      }),
-    );
-    await waitFor(() => {
-      const resized = inboundsTh!.getBoundingClientRect();
-      expect(resized.width - initialInbounds.width).toBeCloseTo(80, 0);
-      expect(resized.right - initialInbounds.right).toBeCloseTo(80, 0);
-      expect(emailTh!.getBoundingClientRect().width).toBeCloseTo(initialEmail.width, 0);
-    });
-    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
-    expect(JSON.parse(localStorage.getItem('clientsColumnWidths') || '{}')).toEqual({
-      inboundIds: initialInbounds.width + 80,
-    });
-
-    const emailHandle = emailTh!.querySelector<HTMLElement>('.col-resize-handle')!;
-    fireEvent.pointerDown(emailHandle, { button: 0, pointerId: 2, clientX: initialEmail.right });
-    fireEvent.pointerMove(window, { pointerId: 2, clientX: initialEmail.right - 120 });
-    fireEvent.pointerUp(window, { pointerId: 2 });
-    await waitFor(() => {
-      const saved = JSON.parse(localStorage.getItem('clientsColumnWidths') || '{}');
-      expect(saved.email).toBe(Math.round(initialEmail.width - 120));
-      expect(emailTh!.getBoundingClientRect().width).toBeCloseTo(saved.email, 0);
-      expect(inboundsTh!.getBoundingClientRect().width).toBeCloseTo(saved.inboundIds, 0);
-    });
-
-    // Narrowing to 1024px scrolls locally inside the table without overflowing the document.
-    const shell = canvas.getByTestId('clients-layout-shell');
-    shell.style.width = '1024px';
-    await waitFor(() => {
-      const tableContent = canvasElement.querySelector<HTMLElement>('.ant-table-content')!;
-      expect(tableContent.scrollWidth).toBeGreaterThan(tableContent.clientWidth);
-    });
-    shell.style.width = '1920px';
-
-    await userEvent.click(canvas.getByRole('button', { name: /columns/i }));
-    const resetItem = await within(document.body).findByText('Reset column widths');
-    await userEvent.click(resetItem);
-    await waitFor(() => {
-      expect(localStorage.getItem('clientsColumnWidths')).toBeNull();
-      expect(emailTh!.getBoundingClientRect().width).toBeCloseTo(initialEmail.width, 0);
-      expect(inboundsTh!.getBoundingClientRect().width).toBeCloseTo(initialInbounds.width, 0);
-    });
-  },
-};
-
-async function assertMinResizeContainment(canvasElement: HTMLElement, rtl: boolean) {
-  const dragToMin = (colKey: string, pointerId: number) => {
-    const th = canvasElement.querySelector<HTMLElement>(`thead th[data-col-key="${colKey}"]`);
-    expect(th).not.toBeNull();
-    const handle = th!.querySelector<HTMLElement>('.col-resize-handle')!;
-    const rect = handle.getBoundingClientRect();
-    const startX = rect.left + rect.width / 2;
-    const shrinkDelta = rtl ? 500 : -500;
-    handle.dispatchEvent(
-      new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId, clientX: startX }),
-    );
-    window.dispatchEvent(
-      new PointerEvent('pointermove', { bubbles: true, pointerId, clientX: startX + shrinkDelta }),
-    );
-    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId }));
-  };
-
-  dragToMin('actionsEnable', 1);
-  dragToMin('traffic', 2);
-
-  await waitFor(() => {
-    const saved = JSON.parse(localStorage.getItem('clientsColumnWidths') || '{}');
-    expect(saved).toEqual({ actionsEnable: 120, traffic: 244 });
-  });
-
-  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-    document.documentElement.clientWidth + 1,
-  );
-
-  const firstRow = canvasElement.querySelector<HTMLElement>('tbody tr.ant-table-row');
-  expect(firstRow).not.toBeNull();
-
-  const actionsCell = firstRow!.querySelector<HTMLElement>('td.client-actions-cell');
-  expect(actionsCell).not.toBeNull();
-  const actionsRect = actionsCell!.getBoundingClientRect();
-  const actionButtons = Array.from(
-    actionsCell!.querySelectorAll<HTMLElement>('.client-actions-grid button'),
-  );
-  expect(actionButtons).toHaveLength(6);
-  for (const btn of actionButtons) {
-    const r = btn.getBoundingClientRect();
-    expect(r.left).toBeGreaterThanOrEqual(actionsRect.left - 1);
-    expect(r.right).toBeLessThanOrEqual(actionsRect.right + 1);
-  }
-  const enableSwitch = actionsCell!.querySelector<HTMLElement>('button[role="switch"]');
-  expect(enableSwitch).not.toBeNull();
-  const switchRect = enableSwitch!.getBoundingClientRect();
-  expect(switchRect.left).toBeGreaterThanOrEqual(actionsRect.left - 1);
-  expect(switchRect.right).toBeLessThanOrEqual(actionsRect.right + 1);
-
-  const trafficInner = firstRow!.querySelector<HTMLElement>('.client-traffic-cell');
-  const trafficCell = trafficInner?.closest<HTMLElement>('td') ?? null;
-  expect(trafficInner && trafficCell).toBeTruthy();
-  const trafficRect = trafficCell!.getBoundingClientRect();
-  const used = trafficInner!.querySelector<HTMLElement>('.client-traffic-cell-used')!;
-  const bar = trafficInner!.querySelector<HTMLElement>('.client-traffic-cell-bar')!;
-  const limit = trafficInner!.querySelector<HTMLElement>('.client-traffic-cell-limit')!;
-  for (const el of [used, bar, limit]) {
-    const r = el.getBoundingClientRect();
-    expect(r.left).toBeGreaterThanOrEqual(trafficRect.left - 1);
-    expect(r.right).toBeLessThanOrEqual(trafficRect.right + 1);
-  }
-  if (rtl) {
-    expect(bar.getBoundingClientRect().right).toBeLessThanOrEqual(
-      used.getBoundingClientRect().left + 1,
-    );
-    expect(limit.getBoundingClientRect().right).toBeLessThanOrEqual(
-      bar.getBoundingClientRect().left + 1,
-    );
-  } else {
-    expect(used.getBoundingClientRect().right).toBeLessThanOrEqual(
-      bar.getBoundingClientRect().left + 1,
-    );
-    expect(bar.getBoundingClientRect().right).toBeLessThanOrEqual(
-      limit.getBoundingClientRect().left + 1,
-    );
-  }
-}
-
-const DESKTOP_1920_VIEWPORT = {
-  desktop1920: { name: 'Desktop 1920', styles: { width: '1920px', height: '960px' } },
-};
-
-export const DesktopColumnResizeMinimumContainment: Story = {
-  parameters: {
-    a11y: { disable: true },
-    layout: 'fullscreen',
-    viewport: { options: DESKTOP_1920_VIEWPORT },
-  },
-  globals: { viewport: { value: 'desktop1920', isRotated: false } },
-  render: () => <Fixture />,
-  beforeEach: () => mockWorstCaseClientsApi(true),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await canvas.findByText(WORST_CASE_CLIENTS[0]!.email);
-    await assertMinResizeContainment(canvasElement, false);
-  },
-};
-
-export const DesktopColumnResizeMinimumContainmentRTL: Story = {
-  parameters: {
-    a11y: { disable: true },
-    layout: 'fullscreen',
-    viewport: { options: DESKTOP_1920_VIEWPORT },
-  },
-  globals: { viewport: { value: 'desktop1920', isRotated: false } },
-  render: () => <Fixture rtl />,
-  beforeEach: async () => {
-    const cleanupApi = mockWorstCaseClientsApi(true);
-    const originalLng = i18next.language;
-    if (!i18next.hasResourceBundle('fa-IR', 'translation')) {
-      i18next.addResourceBundle('fa-IR', 'translation', faIR, true, true);
-    }
-    await i18next.changeLanguage('fa-IR');
-    return async () => {
-      await i18next.changeLanguage(originalLng);
-      cleanupApi();
-    };
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await canvas.findByText(WORST_CASE_CLIENTS[0]!.email);
-    await assertMinResizeContainment(canvasElement, true);
   },
 };
 
@@ -927,7 +717,7 @@ export const DesktopToolbarDialogsDropAPendingDetail: Story = {
 export const DesktopInfoStaysKeyboardReachableWithActionsHidden: Story = {
   parameters: { a11y: { disable: true } },
   render: () => <Fixture width={1920} />,
-  beforeEach: () => mockRowClickApi(false, ['actionsEnable']),
+  beforeEach: () => mockRowClickApi(false, ['actions']),
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     await canvas.findByText(ACTIVE);
@@ -965,7 +755,7 @@ async function expectEmailAndInfoInsideTheirCells(canvasElement: HTMLElement) {
 export const DesktopNarrowEmailAndInfoStayInTheirCell: Story = {
   parameters: { a11y: { disable: true } },
   render: () => <Fixture width={1920} />,
-  beforeEach: () => mockRowClickApi(false, ['actionsEnable']),
+  beforeEach: () => mockRowClickApi(false, ['actions']),
   play: async ({ canvasElement }) => expectEmailAndInfoInsideTheirCells(canvasElement),
 };
 
@@ -973,7 +763,7 @@ export const DesktopNarrowEmailAndInfoStayInTheirCellRTL: Story = {
   parameters: { a11y: { disable: true } },
   render: () => <Fixture width={1920} rtl />,
   beforeEach: async () => {
-    const cleanupApi = mockRowClickApi(false, ['actionsEnable']);
+    const cleanupApi = mockRowClickApi(false, ['actions']);
     const originalLng = i18next.language;
     if (!i18next.hasResourceBundle('fa-IR', 'translation')) {
       i18next.addResourceBundle('fa-IR', 'translation', faIR, true, true);

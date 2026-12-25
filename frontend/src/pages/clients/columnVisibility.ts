@@ -7,13 +7,15 @@ const HIDDEN_COLUMNS_KEY = 'clientsHiddenColumns';
 // The client (email) column is deliberately absent: hiding it would leave rows
 // with nothing to tell them apart.
 const HIDEABLE_CLIENT_COLUMNS = [
-  'actionsEnable',
+  'actions',
+  'enable',
+  'online',
   'group',
   'inboundIds',
-  'expiryTime',
-  'statusSpeed',
   'traffic',
+  'speed',
   'remaining',
+  'expiryTime',
 ] as const;
 
 export type HideableClientColumn = (typeof HIDEABLE_CLIENT_COLUMNS)[number];
@@ -50,14 +52,9 @@ export function hideClientColumns<T>(
 
 function migrateHiddenClientColumns(raw: unknown[]): HideableClientColumn[] {
   const result = raw.filter(isHideableClientColumn);
-  // Hide a merged column only when both legacy columns were hidden, so upgrading
-  // never silently removes a control the operator had kept visible.
-  if (raw.includes('actions') && raw.includes('enable') && !result.includes('actionsEnable')) {
-    result.push('actionsEnable');
-  }
-  if (raw.includes('online') && raw.includes('speed') && !result.includes('statusSpeed')) {
-    result.push('statusSpeed');
-  }
+  // Preserve hidden pairs when returning from the merged columns in 3.13.
+  if (raw.includes('actionsEnable')) result.push('actions', 'enable');
+  if (raw.includes('statusSpeed')) result.push('online', 'speed');
   return Array.from(new Set(result));
 }
 
