@@ -396,6 +396,11 @@
   padding-inline-end: 4px;
 }
 
+/* Override rc-table's inline 100% minimum, which redistributes space after a shrink. */
+.clients-table .ant-table-content > table {
+  min-width: 0 !important;
+}
+
 /* Resizable table column headers. */
 .clients-page .ant-table-thead > tr > th.resizable-th {
   position: relative;
